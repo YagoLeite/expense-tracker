@@ -1,0 +1,64 @@
+// 👤 API: Buscar Dados do Usuário Logado
+// GET /api/auth/me
+
+import { NextRequest, NextResponse } from 'next/server'
+import { supabase } from '@/lib/supabase'
+
+export async function GET(request: NextRequest) {
+  try {
+    // 1. Pegar o token do header Authorization
+    const authHeader = request.headers.get('authorization')
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json(
+        { error: 'Token não fornecido' },
+        { status: 401 }
+      )
+    }
+
+    // Extrair o token (remove "Bearer " do começo)
+    const token = authHeader.replace('Bearer ', '')
+
+    // 2. Verificar o token com o Supabase
+    const { data: userData, error: userError } = await supabase.auth.getUser(
+      token
+    )
+
+    if (userError || !userData.user) {
+      return NextResponse.json(
+        { error: 'Token inválido ou expirado' },
+        { status: 401 }
+      )
+    }
+
+    // 3. Buscar perfil do usuário
+    const { data: profileData, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userData.user.id)
+      .single()
+
+    if (profileError) {
+      console.error('Erro ao buscar perfil:', profileError)
+      // Continua sem o perfil
+    }
+
+    // 4. Retornar dados do usuário
+    return NextResponse.json(
+      {
+        user: {
+          id: userData.user.id,
+          email: userData.user.email,
+        },
+        profile: profileData,
+      },
+      { status: 200 }
+    )
+  } catch (error) {
+    console.error('Erro ao verificar usuário:', error)
+    return NextResponse.json(
+      { error: 'Erro interno do servidor' },
+      { status: 500 }
+    )
+  }
+}

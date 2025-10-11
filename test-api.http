@@ -1,0 +1,43 @@
+# 🧪 TESTE DAS APIs
+# Use a extensão "REST Client" no VS Code para testar
+# Ou use Postman/Insomnia
+
+### Variáveis
+@baseUrl = http://localhost:3000/api
+
+###############################################
+# 📝 AUTENTICAÇÃO
+###############################################
+
+### 1. Registrar novo usuário
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "teste@teste.com",
+  "password": "senha123",
+  "first_name": "João",
+  "last_name": "Silva"
+}
+
+### 2. Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "teste@teste.com",
+  "password": "senha123"
+}
+
+### 3. Pegar dados do usuário logado
+GET {{baseUrl}}/auth/me
+Authorization: Bearer SEU_TOKEN_AQUI
+
+### 4. Renovar token (refresh)
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "SEU_REFRESH_TOKEN_AQUI"
+}
+
