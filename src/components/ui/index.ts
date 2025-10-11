@@ -1,0 +1,11 @@
+// 🎨 Design System - Exportações centralizadas
+// Import de todos os componentes UI personalizados
+
+export { Button } from './button/Button'
+export type { ButtonProps } from './button/Button'
+
+export { Input } from './input/Input'
+export type { InputProps } from './input/Input'
+
+export { Textarea } from './textarea/Textarea'
+export type { TextareaProps } from './textarea/Textarea'
