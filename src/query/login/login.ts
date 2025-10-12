@@ -22,8 +22,14 @@ export interface LoginResponse {
   }
 }
 
-export async function login(data: LoginInput): Promise<LoginResponse> {
-  const response = await api.post<LoginResponse>('/auth/login', data)
+export async function login({
+  email,
+  password,
+}: LoginInput): Promise<LoginResponse> {
+  const response = await api.post<LoginResponse>('/auth/login', {
+    email,
+    password,
+  })
 
   // Salva os tokens no localStorage
   if (typeof window !== 'undefined') {

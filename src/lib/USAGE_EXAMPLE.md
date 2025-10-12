@@ -4,67 +4,45 @@
 
 ```typescript
 import api from '@/lib/api'
-import { login, register, logout, isAuthenticated, getMe } from '@/lib/auth'
+import { logout, isAuthenticated, getToken } from '@/lib/auth'
 ```
 
 ---
 
 ## 🔐 Autenticação
 
-### Registrar Novo Usuário
+### ⚠️ IMPORTANTE
+
+As funções de **login**, **register** e **getUser** agora estão na pasta `query/` para aproveitar o React Query!
+
+**Use assim:**
 
 ```typescript
-try {
-  const result = await register({
-    email: 'usuario@email.com',
-    password: 'senha123',
-    first_name: 'João',
-    last_name: 'Silva',
-  })
-
-  console.log('Usuário criado:', result.user)
-} catch (error) {
-  console.error('Erro ao registrar:', error)
-}
+import { login } from '@/query/login/login'
+import { useLogin } from '@/query/login/useLogin'
+import { getUser } from '@/query/getUser/getUser'
+import { useGetUser } from '@/query/getUser/useGetUser'
 ```
 
-### Fazer Login
+Veja a documentação completa em: `src/query/README.md`
 
-```typescript
-try {
-  const result = await login({
-    email: 'usuario@email.com',
-    password: 'senha123',
-  })
+---
 
-  console.log('Login realizado!', result.user)
-  // Tokens são salvos automaticamente no localStorage
-} catch (error) {
-  console.error('Erro ao fazer login:', error)
-}
-```
-
-### Pegar Dados do Usuário Logado
-
-```typescript
-try {
-  const { user, profile } = await getMe()
-  console.log('Usuário:', user)
-  console.log('Perfil:', profile)
-} catch (error) {
-  console.error('Erro ao buscar usuário:', error)
-}
-```
+## 🔧 Utilitários de Auth
 
 ### Fazer Logout
 
 ```typescript
+import { logout } from '@/lib/auth'
+
 logout() // Remove tokens e redireciona para /login
 ```
 
 ### Verificar se Está Logado
 
 ```typescript
+import { isAuthenticated } from '@/lib/auth'
+
 if (isAuthenticated()) {
   console.log('Usuário está logado!')
 } else {
@@ -72,13 +50,26 @@ if (isAuthenticated()) {
 }
 ```
 
+### Pegar Token Atual
+
+```typescript
+import { getToken } from '@/lib/auth'
+
+const token = getToken()
+console.log('Token:', token)
+```
+
 ---
 
 ## 💰 Requisições Personalizadas
 
+O cliente da API já adiciona o token automaticamente!
+
 ### GET
 
 ```typescript
+import api from '@/lib/api'
+
 const response = await api.get('/expenses')
 console.log(response.data)
 ```
@@ -118,44 +109,32 @@ console.log(response.data)
 'use client'
 
 import { useState } from 'react'
-import { login } from '@/lib/auth'
+import { useLogin } from '@/query/login/useLogin'
+import { logout, isAuthenticated } from '@/lib/auth'
 
-export default function LoginForm() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
+export default function AuthExample() {
+  const loginMutation = useLogin()
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-
+  const handleLogin = async (email: string, password: string) => {
     try {
-      await login({ email, password })
-      // Redirecionar para dashboard
+      await loginMutation.mutateAsync({ email, password })
+      // Tokens são salvos automaticamente
       window.location.href = '/'
     } catch (error) {
-      alert('Erro ao fazer login')
-    } finally {
-      setLoading(false)
+      console.error('Erro ao fazer login:', error)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        type="email"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-      />
-      <input
-        type="password"
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-      />
-      <button type="submit" disabled={loading}>
-        {loading ? 'Entrando...' : 'Entrar'}
-      </button>
-    </form>
+    <div>
+      {isAuthenticated() ? (
+        <button onClick={logout}>Sair</button>
+      ) : (
+        <button onClick={() => handleLogin('user@email.com', 'senha123')}>
+          Entrar
+        </button>
+      )}
+    </div>
   )
 }
 ```
@@ -178,6 +157,8 @@ O cliente da API já está configurado para:
 ## ❌ Tratamento de Erros
 
 ```typescript
+import api from '@/lib/api'
+
 try {
   await api.post('/expenses', data)
 } catch (error: any) {
@@ -194,3 +175,10 @@ try {
   }
 }
 ```
+
+---
+
+## 📚 Mais Informações
+
+- **React Query Pattern:** `src/query/README.md`
+- **Queries disponíveis:** `src/query/`

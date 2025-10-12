@@ -18,6 +18,6 @@ export interface GetUserResponse {
 }
 
 export async function getUser(): Promise<GetUserResponse> {
-  const response = await api.get<GetUserResponse>('/auth/me')
+  const response = await api.get<GetUserResponse>('/auth/user')
   return response.data
 }
