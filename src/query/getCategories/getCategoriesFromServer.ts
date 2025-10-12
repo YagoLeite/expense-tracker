@@ -2,6 +2,7 @@
 // Função para buscar categorias no servidor (SSR)
 
 import { cookies } from 'next/headers'
+import { createAuthenticatedClient } from '@/lib/supabase-auth'
 
 interface Category {
   id: string
@@ -12,38 +13,36 @@ interface Category {
   created_at: string
 }
 
-interface GetCategoriesResponse {
-  categories: Category[]
-}
-
 export async function getCategoriesFromServer(): Promise<Category[]> {
   try {
     const cookieStore = await cookies()
     const token = cookieStore.get('access_token')?.value
 
     if (!token) {
-      console.error('Token não encontrado')
+      console.error('[SSR] Token não encontrado no cookie')
       return []
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'
+    console.log('[SSR] Token encontrado, buscando categorias...')
 
-    const response = await fetch(`${baseUrl}/api/categories`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: 'no-store', // Sempre busca dados frescos
-    })
+    // Usa Supabase diretamente (não faz fetch HTTP)
+    const supabase = createAuthenticatedClient(token)
 
-    if (!response.ok) {
-      console.error('Erro ao buscar categorias:', response.statusText)
+    const { data: categoriesData, error: categoriesError } = await supabase
+      .from('categories')
+      .select('*')
+      .order('created_at', { ascending: false })
+
+    if (categoriesError) {
+      console.error('[SSR] Erro ao buscar categorias:', categoriesError)
       return []
     }
 
-    const data: GetCategoriesResponse = await response.json()
-    return data.categories
+    console.log('[SSR] Categorias encontradas:', categoriesData?.length || 0)
+
+    return categoriesData || []
   } catch (error) {
-    console.error('Erro ao buscar categorias do servidor:', error)
+    console.error('[SSR] Erro ao buscar categorias do servidor:', error)
     return []
   }
 }
