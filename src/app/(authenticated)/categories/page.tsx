@@ -1,3 +1,8 @@
-export default function CategoriesPage() {
-  return <div>Hello World - Categories</div>
+// 🏷️ Página de Categorias
+// Server Component
+
+import { CategoriesPage } from '@/components/page/CategoriesPage/CategoriesPage'
+
+export default function Page() {
+  return <CategoriesPage />
 }
