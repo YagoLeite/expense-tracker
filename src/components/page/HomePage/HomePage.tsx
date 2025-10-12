@@ -53,7 +53,7 @@ export function HomePage() {
           <Text fontSize="sm" color="onSurfaceVariant" textAlign="center">
             Nenhuma despesa ainda.
             <br />
-            Clique em "Nova Despesa" para começar!
+            Clique em &quot;Nova Despesa&quot; para começar!
           </Text>
         </Flex>
       </Flex>
