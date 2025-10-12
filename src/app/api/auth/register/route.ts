@@ -2,7 +2,7 @@
 // POST /api/auth/register
 
 import { NextRequest, NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { supabaseServer } from '@/lib/supabase-server'
 import { RegisterInput } from '@/types/database'
 
 export async function POST(request: NextRequest) {
@@ -26,11 +26,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 3. Criar usuário no Supabase Auth
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-    })
+    // 3. Criar usuário no Supabase Auth (usando cliente admin)
+    const { data: authData, error: authError } =
+      await supabaseServer.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true, // Auto-confirma o email
+      })
 
     if (authError) {
       return NextResponse.json({ error: authError.message }, { status: 400 })
@@ -43,8 +45,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 4. Criar perfil do usuário na tabela profiles
-    const { data: profileData, error: profileError } = await supabase
+    // 4. Criar perfil do usuário na tabela profiles (usando cliente admin)
+    const { data: profileData, error: profileError } = await supabaseServer
       .from('profiles')
       .insert({
         id: authData.user.id,
@@ -56,8 +58,10 @@ export async function POST(request: NextRequest) {
 
     if (profileError) {
       console.error('Erro ao criar perfil:', profileError)
-      // Não vamos retornar erro aqui, pois o usuário foi criado
-      // O perfil pode ser criado depois
+      return NextResponse.json(
+        { error: 'Erro ao criar perfil do usuário' },
+        { status: 500 }
+      )
     }
 
     // 5. Retornar sucesso
