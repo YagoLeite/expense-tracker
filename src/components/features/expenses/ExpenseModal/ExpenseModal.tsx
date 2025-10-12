@@ -1,8 +1,8 @@
 'use client'
 
-// 💼 Expense Modal Component (placeholder)
+// 💼 Expense Modal Component
 
-import { forwardRef, useImperativeHandle, useState } from 'react'
+import { forwardRef, useImperativeHandle, useMemo, useState } from 'react'
 import {
   Modal,
   ModalOverlay,
@@ -11,36 +11,103 @@ import {
   ModalBody,
   ModalFooter,
   Button,
+  Flex,
   Text,
 } from '@chakra-ui/react'
+import { AutocompleteInput, AutocompleteSuggestion } from '@/components/ui'
 import { ExpenseModalRef, useExpenseModal } from './useExpenseModal'
 
 interface ExpenseModalProps {}
 
 export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
   function ExpenseModalComponent(props, ref) {
-    const { isOpen, onClose, open, suggestionsQuery } = useExpenseModal()
+    const {
+      isOpen,
+      onClose,
+      open,
+      suggestionsQuery,
+      setSearchTerm,
+      setIsInputFocused,
+    } = useExpenseModal()
+
+    const [inputValue, setInputValue] = useState('')
+    const [selectedSuggestionId, setSelectedSuggestionId] = useState<
+      string | null
+    >(null)
 
     useImperativeHandle(ref, () => ({
       open,
       close: onClose,
     }))
 
+    const suggestions = useMemo(
+      () => suggestionsQuery.data ?? [],
+      [suggestionsQuery.data]
+    )
+
+    function handleInputChange(value: string) {
+      setInputValue(value)
+      setSelectedSuggestionId(null)
+      setSearchTerm(value)
+    }
+
+    function handleSuggestionSelect(suggestion: AutocompleteSuggestion) {
+      setSelectedSuggestionId(suggestion.id)
+      setInputValue(suggestion.label)
+      setSearchTerm(suggestion.label)
+    }
+
+    function handleClose() {
+      onClose()
+      setInputValue('')
+      setSelectedSuggestionId(null)
+    }
+
     return (
-      <Modal isOpen={isOpen} onClose={onClose} size="md" isCentered>
+      <Modal isOpen={isOpen} onClose={handleClose} size="md" isCentered>
         <ModalOverlay bg="scrim" />
-        <ModalContent bg="surfaceContainerHigh">
-          <ModalHeader>Nova Despesa</ModalHeader>
+        <ModalContent bg="surfaceContainerHigh" mx={4}>
+          <ModalHeader color="onSurface">Nova Despesa</ModalHeader>
           <ModalBody>
-            <Text fontSize="sm" color="onSurfaceVariant">
-              Loading: {String(suggestionsQuery.isLoading)}
-            </Text>
-            <Text fontSize="sm" color="onSurfaceVariant">
-              Suggestions count: {suggestionsQuery.data?.length ?? 0}
-            </Text>
+            <Flex direction="column" gap={4}>
+              <AutocompleteInput
+                label="Subcategoria"
+                value={inputValue}
+                onChange={handleInputChange}
+                onFocusChange={focused => setIsInputFocused(focused)}
+                suggestions={suggestions.map(suggestion => ({
+                  id: suggestion.id,
+                  label: suggestion.name,
+                  description: suggestion.category
+                    ? `Categoria: ${suggestion.category.name}`
+                    : undefined,
+                  metadata: `Utilizada ${suggestion.usageCount}x`,
+                }))}
+                onSelectSuggestion={handleSuggestionSelect}
+                selectedSuggestionId={selectedSuggestionId}
+                isLoading={suggestionsQuery.isLoading}
+                placeholder="Digite ou selecione uma subcategoria"
+                helperText="Você pode escolher uma subcategoria existente ou criar uma nova."
+                emptyMessage="Nenhuma sugestão encontrada"
+              />
+
+              {selectedSuggestionId === null && inputValue && (
+                <Flex direction="column" gap={1}>
+                  <Text fontSize="sm" color="onSurfaceVariant">
+                    Nova subcategoria:
+                  </Text>
+                  <Text fontSize="sm" color="onSurface" fontWeight="medium">
+                    {inputValue}
+                  </Text>
+                </Flex>
+              )}
+            </Flex>
           </ModalBody>
-          <ModalFooter>
-            <Button onClick={onClose}>Fechar</Button>
+          <ModalFooter gap={3}>
+            <Button variant="ghost" onClick={handleClose}>
+              Cancelar
+            </Button>
+            <Button variant="primary">Salvar</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>

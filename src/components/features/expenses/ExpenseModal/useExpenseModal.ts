@@ -2,8 +2,10 @@
 
 // 💼 Expense Modal Logic
 
+import { useCallback, useMemo, useState } from 'react'
 import { useDisclosure } from '@chakra-ui/react'
 import { useSubcategorySuggestions } from '@/query/getSubcategorySuggestions/useSubcategorySuggestions'
+import { useDebounce } from '@/hooks/useDebounce'
 
 export interface ExpenseModalRef {
   open: () => void
@@ -11,18 +13,44 @@ export interface ExpenseModalRef {
 }
 
 export function useExpenseModal() {
-  const { isOpen, onOpen, onClose } = useDisclosure()
+  const {
+    isOpen,
+    onOpen: openDisclosure,
+    onClose: closeDisclosure,
+  } = useDisclosure()
+  const [searchTerm, setSearchTerm] = useState('')
+  const [isInputFocused, setIsInputFocused] = useState(false)
+
+  const debouncedSearch = useDebounce(searchTerm, 300)
+
+  const suggestionsEnabled = useMemo(() => {
+    return isOpen && (isInputFocused || debouncedSearch.length > 0)
+  }, [isInputFocused, debouncedSearch, isOpen])
 
   const suggestionsQuery = useSubcategorySuggestions({
-    enabled: isOpen,
+    search: debouncedSearch,
+    enabled: suggestionsEnabled,
     limit: 10,
   })
 
+  const open = useCallback(() => {
+    openDisclosure()
+  }, [openDisclosure])
+
+  const onClose = useCallback(() => {
+    closeDisclosure()
+    setSearchTerm('')
+    setIsInputFocused(false)
+  }, [closeDisclosure])
+
   return {
     isOpen,
-    onOpen,
+    open,
     onClose,
-    open: onOpen,
     suggestionsQuery,
+    setSearchTerm,
+    searchTerm,
+    setIsInputFocused,
+    isInputFocused,
   }
 }

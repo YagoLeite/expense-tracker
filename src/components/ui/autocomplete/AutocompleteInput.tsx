@@ -1,0 +1,253 @@
+'use client'
+
+import {
+  ForwardedRef,
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
+import {
+  Box,
+  Flex,
+  FormControl,
+  FormLabel,
+  Input,
+  InputGroup,
+  InputProps,
+  InputRightElement,
+  Spinner,
+  Text,
+} from '@chakra-ui/react'
+import { Icon } from '@/components/ui/icon/Icon'
+
+export interface AutocompleteSuggestion {
+  id: string
+  label: string
+  description?: string
+  metadata?: string
+}
+
+export interface AutocompleteInputHandles {
+  focus: () => void
+  blur: () => void
+}
+
+interface AutocompleteInputProps extends Omit<InputProps, 'onChange'> {
+  label?: string
+  value: string
+  onChange: (value: string) => void
+  onFocusChange?: (isFocused: boolean) => void
+  suggestions: AutocompleteSuggestion[]
+  onSelectSuggestion: (suggestion: AutocompleteSuggestion) => void
+  selectedSuggestionId?: string | null
+  isLoading?: boolean
+  helperText?: string
+  emptyMessage?: string
+  renderSuggestion?: (suggestion: AutocompleteSuggestion) => JSX.Element
+}
+
+export const AutocompleteInput = forwardRef<
+  AutocompleteInputHandles,
+  AutocompleteInputProps
+>(function AutocompleteInput(
+  {
+    label,
+    value,
+    onChange,
+    onFocusChange,
+    suggestions,
+    onSelectSuggestion,
+    selectedSuggestionId = null,
+    isLoading = false,
+    helperText,
+    emptyMessage = 'Nenhuma opção disponível',
+    renderSuggestion,
+    placeholder,
+    ...inputProps
+  },
+  ref
+) {
+  const inputRef = useRef<HTMLInputElement | null>(null)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const [isFocused, setIsFocused] = useState(false)
+
+  const isDropdownVisible = isFocused && (suggestions.length > 0 || isLoading)
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => {
+        inputRef.current?.focus()
+      },
+      blur: () => {
+        inputRef.current?.blur()
+      },
+    }),
+    []
+  )
+
+  const handleInputChange = useCallback<
+    NonNullable<AutocompleteInputProps['onChange']>
+  >(
+    nextValue => {
+      onChange(nextValue)
+    },
+    [onChange]
+  )
+
+  const handleFocus = () => {
+    setIsFocused(true)
+    onFocusChange?.(true)
+  }
+
+  const handleBlur = () => {
+    // Small delay to allow suggestion click before closing dropdown
+    setTimeout(() => {
+      setIsFocused(false)
+      onFocusChange?.(false)
+    }, 100)
+  }
+
+  const handleSuggestionMouseDown = (event: React.MouseEvent) => {
+    // Prevent blur before onClick triggers
+    event.preventDefault()
+  }
+
+  const handleSuggestionClick = (suggestion: AutocompleteSuggestion) => {
+    onSelectSuggestion(suggestion)
+    setIsFocused(false)
+  }
+
+  useEffect(() => {
+    return () => {
+      setIsFocused(false)
+    }
+  }, [])
+
+  const renderDefaultSuggestion = (suggestion: AutocompleteSuggestion) => (
+    <Flex direction="column" gap={0.5}>
+      <Text fontSize="sm" color="onSurface" fontWeight="medium">
+        {suggestion.label}
+      </Text>
+      {suggestion.description && (
+        <Text fontSize="xs" color="onSurfaceVariant">
+          {suggestion.description}
+        </Text>
+      )}
+      {suggestion.metadata && (
+        <Text fontSize="xs" color="onSurfaceVariant">
+          {suggestion.metadata}
+        </Text>
+      )}
+    </Flex>
+  )
+
+  return (
+    <FormControl ref={containerRef} position="relative">
+      {label && (
+        <FormLabel color="onSurface" fontSize="sm" fontWeight="medium">
+          {label}
+        </FormLabel>
+      )}
+
+      <InputGroup>
+        <Input
+          ref={inputRef}
+          value={value}
+          placeholder={placeholder}
+          onChange={event => handleInputChange(event.target.value)}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          autoComplete="off"
+          bg="surfaceContainerHighest"
+          color="onSurface"
+          borderColor="outline"
+          borderRadius="xl"
+          _hover={{ borderColor: 'primary' }}
+          _focus={{ borderColor: 'primary', boxShadow: 'none' }}
+          {...inputProps}
+        />
+
+        <InputRightElement pointerEvents="none" height="full">
+          <Flex align="center" justify="center" height="full" pr={2}>
+            {isLoading ? (
+              <Spinner size="sm" color="primary" />
+            ) : (
+              <Icon
+                name="expand_more"
+                size={20}
+                color="onSurfaceVariant"
+                style={{
+                  transform: isDropdownVisible
+                    ? 'rotate(180deg)'
+                    : 'rotate(0deg)',
+                  transition: 'transform 0.2s ease',
+                }}
+              />
+            )}
+          </Flex>
+        </InputRightElement>
+      </InputGroup>
+
+      {helperText && (
+        <Text fontSize="xs" color="onSurfaceVariant" mt={2}>
+          {helperText}
+        </Text>
+      )}
+
+      {isDropdownVisible && (
+        <Box
+          mt={2}
+          bg="surfaceContainerHigh"
+          borderRadius="xl"
+          border="1px solid"
+          borderColor="outline"
+          boxShadow="lg"
+          overflow="hidden"
+          maxH="240px"
+          overflowY="auto"
+          zIndex={10}
+        >
+          {suggestions.length === 0 && !isLoading && (
+            <Flex align="center" justify="center" py={4} px={3}>
+              <Text fontSize="sm" color="onSurfaceVariant">
+                {emptyMessage}
+              </Text>
+            </Flex>
+          )}
+
+          {suggestions.map(suggestion => {
+            const isSelected = suggestion.id === selectedSuggestionId
+
+            return (
+              <Flex
+                key={suggestion.id}
+                as="button"
+                type="button"
+                width="100%"
+                textAlign="left"
+                px={4}
+                py={3}
+                gap={2}
+                direction="column"
+                bg={isSelected ? 'surfaceContainerHighest' : 'transparent'}
+                _hover={{ bg: 'surfaceContainerHighest' }}
+                onMouseDown={handleSuggestionMouseDown}
+                onClick={() => handleSuggestionClick(suggestion)}
+              >
+                {renderSuggestion
+                  ? renderSuggestion(suggestion)
+                  : renderDefaultSuggestion(suggestion)}
+              </Flex>
+            )
+          })}
+        </Box>
+      )}
+    </FormControl>
+  )
+})
+
+AutocompleteInput.displayName = 'AutocompleteInput'

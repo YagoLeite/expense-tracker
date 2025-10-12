@@ -19,3 +19,9 @@ export { ActionPopover } from './ActionPopover/ActionPopover'
 
 export { DeleteConfirmModal } from './DeleteConfirmModal/DeleteConfirmModal'
 export type { DeleteConfirmModalRef } from './DeleteConfirmModal/DeleteConfirmModal'
+
+export { AutocompleteInput } from './autocomplete/AutocompleteInput'
+export type {
+  AutocompleteInputHandles,
+  AutocompleteSuggestion,
+} from './autocomplete/AutocompleteInput'
