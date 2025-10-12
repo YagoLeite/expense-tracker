@@ -35,6 +35,11 @@ interface Category {
 
 export function useCategoryModal() {
   const { isOpen, onOpen, onClose } = useDisclosure()
+  const {
+    isOpen: isIconPopoverOpen,
+    onOpen: onIconPopoverOpen,
+    onClose: onIconPopoverClose,
+  } = useDisclosure()
   const [editData, setEditData] = useState<Category | null>(null)
 
   // Estados para ícone e cor
@@ -97,6 +102,7 @@ export function useCategoryModal() {
     setSelectedIcon(icon)
     form.setValue('icon', icon)
     setIconSearch('')
+    onIconPopoverClose() // Fecha o popover
   }
 
   function handleColorSelect({ color }: { color: string }) {
@@ -137,6 +143,9 @@ export function useCategoryModal() {
     setIconSearch,
     filteredIcons,
     handleIconSelect,
+    isIconPopoverOpen,
+    onIconPopoverOpen,
+    onIconPopoverClose,
 
     // Cor
     selectedColor,

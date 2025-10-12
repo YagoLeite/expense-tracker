@@ -44,6 +44,9 @@ export const CategoryModal = forwardRef<CategoryModalRef>((props, ref) => {
     setIconSearch,
     filteredIcons,
     handleIconSelect,
+    isIconPopoverOpen,
+    onIconPopoverOpen,
+    onIconPopoverClose,
     selectedColor,
     colors,
     handleColorSelect,
@@ -85,7 +88,13 @@ export const CategoryModal = forwardRef<CategoryModalRef>((props, ref) => {
                 >
                   Ícone
                 </Text>
-                <Popover placement="bottom" isLazy>
+                <Popover
+                  placement="bottom"
+                  isLazy
+                  isOpen={isIconPopoverOpen}
+                  onOpen={onIconPopoverOpen}
+                  onClose={onIconPopoverClose}
+                >
                   <PopoverTrigger>
                     <Flex
                       as="button"
