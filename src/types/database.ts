@@ -73,6 +73,7 @@ export interface Expense {
   user_id: string
   category_id?: string | null
   subcategory_id?: string | null
+  subcategory_custom?: string | null
   amount: number
   description?: string | null
   date: string // ISO date (YYYY-MM-DD)
@@ -83,6 +84,7 @@ export interface Expense {
 export interface CreateExpenseInput {
   category_id?: string | null
   subcategory_id?: string | null
+  subcategory_custom?: string | null
   amount: number
   description?: string
   date: string // ISO date
@@ -91,6 +93,7 @@ export interface CreateExpenseInput {
 export interface UpdateExpenseInput {
   category_id?: string | null
   subcategory_id?: string | null
+  subcategory_custom?: string | null
   amount?: number
   description?: string | null
   date?: string
