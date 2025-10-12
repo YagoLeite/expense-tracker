@@ -39,6 +39,7 @@ export const CategoryModal = forwardRef<CategoryModalRef>((props, ref) => {
     register,
     errors,
     onSubmit,
+    isCreating,
     selectedIcon,
     iconSearch,
     setIconSearch,
@@ -270,10 +271,20 @@ export const CategoryModal = forwardRef<CategoryModalRef>((props, ref) => {
 
               {/* Botões */}
               <Flex gap={3} mt={4}>
-                <Button variant="outline" fullWidth onClick={closeModal}>
+                <Button
+                  variant="outline"
+                  fullWidth
+                  onClick={closeModal}
+                  isDisabled={isCreating}
+                >
                   Cancelar
                 </Button>
-                <Button type="submit" variant="primary" fullWidth>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  fullWidth
+                  isLoading={isCreating}
+                >
                   {isEditMode ? 'Salvar' : 'Criar'}
                 </Button>
               </Flex>

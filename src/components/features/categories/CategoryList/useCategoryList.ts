@@ -4,13 +4,15 @@
 
 import { useRef } from 'react'
 import { CategoryModalRef } from '../CategoryModal/CategoryModal'
+import { useGetCategories } from '@/query/getCategories/useGetCategories'
 
 interface Category {
   id: string
   name: string
   icon: string
   color: string
-  subcategories: Array<{ id: string; name: string }>
+  user_id: string
+  created_at: string
 }
 
 interface UseCategoryListProps {
@@ -19,6 +21,14 @@ interface UseCategoryListProps {
 
 export function useCategoryList({ initialCategories }: UseCategoryListProps) {
   const modalRef = useRef<CategoryModalRef>(null)
+
+  const {
+    data: categories,
+    isLoading,
+    isError,
+  } = useGetCategories({
+    initialData: initialCategories,
+  })
 
   function handleCreate() {
     modalRef.current?.openModal()
@@ -29,7 +39,9 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
   }
 
   return {
-    categories: initialCategories,
+    categories: categories || [],
+    isLoading,
+    isError,
     modalRef,
     handleCreate,
     handleEdit,

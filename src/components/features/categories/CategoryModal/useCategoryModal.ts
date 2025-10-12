@@ -6,9 +6,10 @@ import { useDisclosure } from '@chakra-ui/react'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
-import { useState, useImperativeHandle } from 'react'
+import { useState } from 'react'
 import { CATEGORY_ICONS } from '@/constants/categoryIcons'
 import { CATEGORY_COLORS } from '@/constants/categoryColors'
+import { useCreateCategory } from '@/query/createCategory/useCreateCategory'
 
 // Schema de validação
 const categorySchema = yup.object({
@@ -40,12 +41,25 @@ export function useCategoryModal() {
     onOpen: onIconPopoverOpen,
     onClose: onIconPopoverClose,
   } = useDisclosure()
-  const [editData, setEditData] = useState<Category | null>(null)
 
-  // Estados para ícone e cor
-  const [selectedIcon, setSelectedIcon] = useState('')
-  const [selectedColor, setSelectedColor] = useState('')
+  // Só guarda o ID da categoria sendo editada
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(
+    null
+  )
+
+  // Estado apenas para busca de ícone
   const [iconSearch, setIconSearch] = useState('')
+
+  // Mutation para criar categoria
+  const { mutate: createCategoryMutate, isPending: isCreating } =
+    useCreateCategory({
+      onSuccess: () => {
+        closeModal()
+      },
+      onError: error => {
+        console.error('Erro ao criar categoria:', error)
+      },
+    })
 
   const form = useForm<CategoryFormData>({
     resolver: yupResolver(categorySchema) as any,
@@ -56,7 +70,11 @@ export function useCategoryModal() {
     },
   })
 
-  const isEditMode = !!editData
+  const isEditMode = !!editingCategoryId
+
+  // Valores atuais do form (única fonte de verdade!)
+  const selectedIcon = form.watch('icon')
+  const selectedColor = form.watch('color')
 
   // Filtrar ícones pela busca
   const filteredIcons = CATEGORY_ICONS.filter(icon =>
@@ -65,20 +83,16 @@ export function useCategoryModal() {
 
   function openModal({ data }: { data?: Category } = {}) {
     if (data) {
-      // Modo edição - preenche o form
-      setEditData(data)
-      setSelectedIcon(data.icon)
-      setSelectedColor(data.color)
+      // Modo edição - preenche o form com os dados
+      setEditingCategoryId(data.id)
       form.reset({
         name: data.name,
         icon: data.icon,
         color: data.color,
       })
     } else {
-      // Modo criação - limpa o form
-      setEditData(null)
-      setSelectedIcon('')
-      setSelectedColor('')
+      // Modo criação - limpa tudo
+      setEditingCategoryId(null)
       form.reset({
         name: '',
         icon: '',
@@ -91,40 +105,35 @@ export function useCategoryModal() {
 
   function closeModal() {
     onClose()
-    setEditData(null)
-    setSelectedIcon('')
-    setSelectedColor('')
+    setEditingCategoryId(null)
     setIconSearch('')
     form.reset()
   }
 
   function handleIconSelect({ icon }: { icon: string }) {
-    setSelectedIcon(icon)
     form.setValue('icon', icon)
     setIconSearch('')
     onIconPopoverClose() // Fecha o popover
   }
 
   function handleColorSelect({ color }: { color: string }) {
-    setSelectedColor(color)
     form.setValue('color', color)
   }
 
   const onSubmit = form.handleSubmit(
     ({ name, icon, color }: CategoryFormData) => {
-      if (isEditMode) {
+      const payload = { name, icon, color }
+      if (isEditMode && editingCategoryId) {
         console.log('Editando categoria:', {
-          id: editData.id,
-          name,
-          icon,
-          color,
+          id: editingCategoryId,
+          ...payload,
         })
-        // Depois: mutation de update
+        // updateCategoryMutate({ id: editingCategoryId, ...payload })
+        // TODO: Implementar mutation de update
       } else {
-        console.log('Criando categoria:', { name, icon, color })
-        // Depois: mutation de create
+        // Criar nova categoria
+        createCategoryMutate(payload)
       }
-      closeModal()
     }
   )
 
@@ -136,6 +145,7 @@ export function useCategoryModal() {
     register: form.register,
     errors: form.formState.errors,
     onSubmit,
+    isCreating,
 
     // Ícone
     selectedIcon,

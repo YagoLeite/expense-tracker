@@ -2,14 +2,13 @@
 
 // 🏷️ Category Card Logic
 
-import { useState } from 'react'
-
 interface Category {
   id: string
   name: string
   icon: string
   color: string
-  subcategories: Array<{ id: string; name: string }>
+  user_id: string
+  created_at: string
 }
 
 interface UseCategoryCardProps {
@@ -18,12 +17,6 @@ interface UseCategoryCardProps {
 }
 
 export function useCategoryCard({ category, onEdit }: UseCategoryCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false)
-
-  function toggleExpand() {
-    setIsExpanded(!isExpanded)
-  }
-
   function handleEditClick(e: React.MouseEvent) {
     e.stopPropagation()
     onEdit()
@@ -31,8 +24,6 @@ export function useCategoryCard({ category, onEdit }: UseCategoryCardProps) {
 
   return {
     category,
-    isExpanded,
-    toggleExpand,
     handleEditClick,
   }
 }
