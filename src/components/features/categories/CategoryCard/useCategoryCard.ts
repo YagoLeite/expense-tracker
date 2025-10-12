@@ -15,24 +15,17 @@ interface Category {
 
 interface UseCategoryCardProps {
   category: Category
-  onEdit: () => void
   onAddSubcategory: () => void
 }
 
 export function useCategoryCard({
   category,
-  onEdit,
   onAddSubcategory,
 }: UseCategoryCardProps) {
   const [isExpanded, setIsExpanded] = useState(false)
 
   function toggleExpand() {
     setIsExpanded(prev => !prev)
-  }
-
-  function handleEditClick(e: React.MouseEvent) {
-    e.stopPropagation()
-    onEdit()
   }
 
   function handleAddSubcategoryClick(e: React.MouseEvent) {
@@ -44,7 +37,6 @@ export function useCategoryCard({
     category,
     isExpanded,
     toggleExpand,
-    handleEditClick,
     handleAddSubcategory: handleAddSubcategoryClick,
   }
 }

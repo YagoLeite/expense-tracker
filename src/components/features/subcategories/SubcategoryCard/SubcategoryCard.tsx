@@ -4,8 +4,7 @@
 // Client Component - Card de subcategoria individual
 
 import { Flex, Text } from '@chakra-ui/react'
-import { Icon } from '@/components/ui'
-import { useSubcategoryCard } from './useSubcategoryCard'
+import { ActionPopover } from '@/components/ui'
 
 interface Subcategory {
   id: string
@@ -18,14 +17,14 @@ interface Subcategory {
 interface SubcategoryCardProps {
   subcategory: Subcategory
   onEdit: () => void
+  onDelete: () => void
 }
 
-export function SubcategoryCard({ subcategory, onEdit }: SubcategoryCardProps) {
-  const { handleEditClick } = useSubcategoryCard({
-    subcategory,
-    onEdit,
-  })
-
+export function SubcategoryCard({
+  subcategory,
+  onEdit,
+  onDelete,
+}: SubcategoryCardProps) {
   return (
     <Flex
       bg="surfaceContainerHigh"
@@ -33,20 +32,12 @@ export function SubcategoryCard({ subcategory, onEdit }: SubcategoryCardProps) {
       borderRadius="lg"
       align="center"
       justify="space-between"
+      w="full"
     >
       <Text fontSize="sm" color="onSurface">
         {subcategory.name}
       </Text>
-
-      <Flex
-        as="button"
-        onClick={handleEditClick}
-        p={1}
-        borderRadius="md"
-        _hover={{ bg: 'surfaceContainerHighest' }}
-      >
-        <Icon name="more_vert" size={18} color="onSurfaceVariant" />
-      </Flex>
+      <ActionPopover onEdit={onEdit} onDelete={onDelete} />
     </Flex>
   )
 }

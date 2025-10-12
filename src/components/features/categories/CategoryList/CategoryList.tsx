@@ -41,8 +41,10 @@ export function CategoryList({ initialCategories }: CategoryListProps) {
     subcategoryModalRef,
     handleCreateCategory,
     handleEditCategory,
+    handleDeleteCategory,
     handleAddSubcategory,
     handleEditSubcategory,
+    handleDeleteSubcategory,
   } = useCategoryList({
     initialCategories,
   })
@@ -119,11 +121,15 @@ export function CategoryList({ initialCategories }: CategoryListProps) {
               key={category.id}
               category={category}
               onEdit={() => handleEditCategory({ category })}
+              onDelete={() => handleDeleteCategory({ category })}
               onAddSubcategory={() =>
                 handleAddSubcategory({ categoryId: category.id })
               }
               onEditSubcategory={subcategory =>
                 handleEditSubcategory({ subcategory })
+              }
+              onDeleteSubcategory={subcategory =>
+                handleDeleteSubcategory({ subcategory })
               }
             />
           ))}

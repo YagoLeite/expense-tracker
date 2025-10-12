@@ -40,6 +40,11 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
     categoryModalRef.current?.openModal({ data: category })
   }
 
+  function handleDeleteCategory({ category }: { category: Category }) {
+    // TODO: Abrir modal de confirmação de delete de categoria
+    console.log('Delete category:', category.id)
+  }
+
   function handleAddSubcategory({ categoryId }: { categoryId: string }) {
     subcategoryModalRef.current?.open({ categoryId })
   }
@@ -51,6 +56,11 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
     })
   }
 
+  function handleDeleteSubcategory({ subcategory }: { subcategory: any }) {
+    // TODO: Abrir modal de confirmação de delete de subcategoria
+    console.log('Delete subcategory:', subcategory.id)
+  }
+
   return {
     categories: categories || [],
     isLoading,
@@ -59,7 +69,9 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
     subcategoryModalRef,
     handleCreateCategory,
     handleEditCategory,
+    handleDeleteCategory,
     handleAddSubcategory,
     handleEditSubcategory,
+    handleDeleteSubcategory,
   }
 }

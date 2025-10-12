@@ -5,7 +5,7 @@
 
 import { Flex, Heading, Text } from '@chakra-ui/react'
 import { AnimatePresence } from 'framer-motion'
-import { Icon } from '@/components/ui'
+import { Icon, ActionPopover } from '@/components/ui'
 import { MotionFlex } from '@/components/animated/basic'
 import { SubcategoryCard } from '@/components/features/subcategories/SubcategoryCard/SubcategoryCard'
 import { useCategoryCard } from './useCategoryCard'
@@ -31,22 +31,24 @@ interface Category {
 interface CategoryCardProps {
   category: Category
   onEdit: () => void
+  onDelete: () => void
   onAddSubcategory: () => void
   onEditSubcategory?: (subcategory: Subcategory) => void
+  onDeleteSubcategory?: (subcategory: Subcategory) => void
 }
 
 export function CategoryCard({
   category,
   onEdit,
+  onDelete,
   onAddSubcategory,
   onEditSubcategory,
+  onDeleteSubcategory,
 }: CategoryCardProps) {
-  const { isExpanded, toggleExpand, handleEditClick, handleAddSubcategory } =
-    useCategoryCard({
-      category,
-      onEdit,
-      onAddSubcategory,
-    })
+  const { isExpanded, toggleExpand, handleAddSubcategory } = useCategoryCard({
+    category,
+    onAddSubcategory,
+  })
 
   // Subcategorias já vêm da API dentro de category.subcategories
   const subcategories = category.subcategories || []
@@ -83,16 +85,8 @@ export function CategoryCard({
           </MotionFlex>
         </Flex>
 
-        {/* Direita: Botão editar (stopPropagation já está no hook) */}
-        <Flex
-          as="button"
-          onClick={handleEditClick}
-          p={2}
-          borderRadius="md"
-          _hover={{ bg: 'surfaceContainerHigh' }}
-        >
-          <Icon name="edit" size={20} color="onSurfaceVariant" />
-        </Flex>
+        {/* Direita: Popover de ações */}
+        <ActionPopover onEdit={onEdit} onDelete={onDelete} />
       </Flex>
 
       {/* Área de Subcategorias (expansível) */}
@@ -133,6 +127,7 @@ export function CategoryCard({
                       <SubcategoryCard
                         subcategory={sub}
                         onEdit={() => onEditSubcategory?.(sub)}
+                        onDelete={() => onDeleteSubcategory?.(sub)}
                       />
                     </MotionFlex>
                   ))}
