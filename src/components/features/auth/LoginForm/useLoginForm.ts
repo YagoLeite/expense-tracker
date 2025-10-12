@@ -45,7 +45,7 @@ export function useLoginForm() {
 
   // Callbacks - declarados como function para hoisting
   function onSuccess() {
-    router.push('/')
+    router.push('/home')
   }
 
   function onError(error: any) {

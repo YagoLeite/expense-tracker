@@ -52,8 +52,8 @@ export async function POST(request: NextRequest) {
       // Não vamos retornar erro, só aviso
     }
 
-    // 5. Retornar sucesso com token e dados
-    return NextResponse.json(
+    // 5. Criar response com cookies
+    const response = NextResponse.json(
       {
         message: 'Login realizado com sucesso!',
         user: {
@@ -69,6 +69,25 @@ export async function POST(request: NextRequest) {
       },
       { status: 200 }
     )
+
+    // Seta os cookies no response (servidor → cliente)
+    response.cookies.set('access_token', authData.session.access_token, {
+      httpOnly: false, // Precisa ser acessível no JS (para axios)
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7, // 7 dias
+      path: '/',
+    })
+
+    response.cookies.set('refresh_token', authData.session.refresh_token, {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 30, // 30 dias
+      path: '/',
+    })
+
+    return response
   } catch (error) {
     console.error('Erro no login:', error)
     return NextResponse.json(
@@ -77,4 +96,3 @@ export async function POST(request: NextRequest) {
     )
   }
 }
-

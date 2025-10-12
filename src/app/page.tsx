@@ -1,3 +1,8 @@
-export default function Home() {
-  return <div>Hello World</div>
+// 🔄 Root Page - Redirect para /home
+// Server Component
+
+import { redirect } from 'next/navigation'
+
+export default function RootPage() {
+  redirect('/home')
 }

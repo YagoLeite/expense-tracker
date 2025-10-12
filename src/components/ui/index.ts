@@ -9,3 +9,6 @@ export type { InputProps } from './input/Input'
 
 export { Textarea } from './textarea/Textarea'
 export type { TextareaProps } from './textarea/Textarea'
+
+export { Flex } from './flex/Flex'
+export type { FlexProps } from './flex/Flex'

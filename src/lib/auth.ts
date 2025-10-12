@@ -2,11 +2,14 @@
 // Funções auxiliares para gerenciar autenticação
 
 // 🚪 Fazer logout
-export function logout() {
-  // Remove os tokens
+export async function logout() {
+  // Remove os tokens do localStorage
   if (typeof window !== 'undefined') {
     localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
+
+    // Chama API para remover cookies
+    await fetch('/api/auth/logout', { method: 'POST' })
 
     // Redireciona para o login
     window.location.href = '/login'

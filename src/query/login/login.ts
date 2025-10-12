@@ -31,7 +31,8 @@ export async function login({
     password,
   })
 
-  // Salva os tokens no localStorage
+  // Salva os tokens no localStorage (para o axios interceptor)
+  // Os cookies já são setados automaticamente pela API via Set-Cookie
   if (typeof window !== 'undefined') {
     localStorage.setItem('access_token', response.data.session.access_token)
     localStorage.setItem('refresh_token', response.data.session.refresh_token)
