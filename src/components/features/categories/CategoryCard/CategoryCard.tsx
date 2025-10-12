@@ -10,6 +10,14 @@ import { MotionFlex } from '@/components/animated/basic'
 import { SubcategoryCard } from '@/components/features/subcategories/SubcategoryCard/SubcategoryCard'
 import { useCategoryCard } from './useCategoryCard'
 
+interface Subcategory {
+  id: string
+  name: string
+  category_id: string
+  user_id: string
+  created_at: string
+}
+
 interface Category {
   id: string
   name: string
@@ -17,13 +25,14 @@ interface Category {
   color: string
   user_id: string
   created_at: string
+  subcategories: Subcategory[]
 }
 
 interface CategoryCardProps {
   category: Category
   onEdit: () => void
   onAddSubcategory: () => void
-  onEditSubcategory?: (subcategory: any) => void
+  onEditSubcategory?: (subcategory: Subcategory) => void
 }
 
 export function CategoryCard({
@@ -39,8 +48,8 @@ export function CategoryCard({
       onAddSubcategory,
     })
 
-  // Mock de subcategorias (depois vem da API)
-  const subcategories: any[] = []
+  // Subcategorias já vêm da API dentro de category.subcategories
+  const subcategories = category.subcategories || []
 
   return (
     <Flex

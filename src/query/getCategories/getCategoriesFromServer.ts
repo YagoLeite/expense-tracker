@@ -4,6 +4,14 @@
 import { createAuthenticatedClient } from '@/lib/supabase-auth'
 import { getTokenFromCookies } from '@/lib/server-auth-helper'
 
+interface Subcategory {
+  id: string
+  name: string
+  category_id: string
+  user_id: string
+  created_at: string
+}
+
 interface Category {
   id: string
   name: string
@@ -11,6 +19,7 @@ interface Category {
   color: string
   user_id: string
   created_at: string
+  subcategories: Subcategory[]
 }
 
 export async function getCategoriesFromServer(): Promise<Category[]> {
@@ -27,7 +36,18 @@ export async function getCategoriesFromServer(): Promise<Category[]> {
 
     const { data: categoriesData, error: categoriesError } = await supabase
       .from('categories')
-      .select('*')
+      .select(
+        `
+        *,
+        subcategories (
+          id,
+          name,
+          category_id,
+          user_id,
+          created_at
+        )
+      `
+      )
       .order('created_at', { ascending: false })
 
     if (categoriesError) {

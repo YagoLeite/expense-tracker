@@ -1,37 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAuthenticatedClient } from '@/lib/supabase-auth'
+import { validateAuth } from '@/lib/api-auth-helper'
 import { CreateCategoryInput } from '@/types/database'
-import { cookies } from 'next/headers'
 
 export async function GET(request: NextRequest) {
   try {
-    // Pega token do cookie
-    const cookieStore = await cookies()
-    const token = cookieStore.get('access_token')?.value
-
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Token não fornecido' },
-        { status: 401 }
-      )
+    // Valida autenticação
+    const auth = await validateAuth()
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
 
-    // Cria client autenticado com o token
-    const supabase = createAuthenticatedClient(token)
-
-    // Verifica se o token é válido
-    const { data: userData, error: userError } = await supabase.auth.getUser()
-    if (userError || !userData.user) {
-      return NextResponse.json(
-        { error: 'Token inválido ou expirado' },
-        { status: 401 }
-      )
-    }
-
-    // Busca categorias (RLS vai filtrar automaticamente por auth.uid())
-    const { data: categoriesData, error: categoriesError } = await supabase
+    // Busca categorias com subcategorias (RLS vai filtrar automaticamente por auth.uid())
+    const { data: categoriesData, error: categoriesError } = await auth.supabase
       .from('categories')
-      .select('*')
+      .select(
+        `
+        *,
+        subcategories (
+          id,
+          name,
+          category_id,
+          user_id,
+          created_at
+        )
+      `
+      )
+      .order('created_at', { ascending: false })
 
     if (categoriesError) {
       console.error('Erro ao buscar categorias:', categoriesError)
@@ -53,27 +47,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // Pega token do cookie
-    const cookieStore = await cookies()
-    const token = cookieStore.get('access_token')?.value
-
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Token não fornecido' },
-        { status: 401 }
-      )
-    }
-
-    // Cria client autenticado com o token
-    const supabase = createAuthenticatedClient(token)
-
-    // Verifica se o token é válido
-    const { data: userData, error: userError } = await supabase.auth.getUser()
-    if (userError || !userData.user) {
-      return NextResponse.json(
-        { error: 'Token inválido ou expirado' },
-        { status: 401 }
-      )
+    // Valida autenticação
+    const auth = await validateAuth()
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
 
     const body: CreateCategoryInput = await request.json()
@@ -93,9 +70,9 @@ export async function POST(request: NextRequest) {
     }
 
     // INSERT com RLS (auth.uid() automaticamente pega do token)
-    const { data: categoryData, error: categoryError } = await supabase
+    const { data: categoryData, error: categoryError } = await auth.supabase
       .from('categories')
-      .insert({ name, icon, color, user_id: userData.user.id })
+      .insert({ name, icon, color, user_id: auth.user.id })
       .select()
       .single()
 

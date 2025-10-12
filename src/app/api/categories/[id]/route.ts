@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAuthenticatedClient } from '@/lib/supabase-auth'
-import { cookies } from 'next/headers'
+import { validateAuth } from '@/lib/api-auth-helper'
 
 // PUT /api/categories/:id - Atualizar categoria
 export async function PUT(
@@ -10,27 +9,10 @@ export async function PUT(
   try {
     const { id } = await params
 
-    // Pega token do cookie
-    const cookieStore = await cookies()
-    const token = cookieStore.get('access_token')?.value
-
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Token não fornecido' },
-        { status: 401 }
-      )
-    }
-
-    // Cria client autenticado com o token
-    const supabase = createAuthenticatedClient(token)
-
-    const { data: userData, error: userError } = await supabase.auth.getUser()
-
-    if (userError || !userData.user) {
-      return NextResponse.json(
-        { error: 'Token inválido ou expirado' },
-        { status: 401 }
-      )
+    // Valida autenticação
+    const auth = await validateAuth()
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
 
     const body = await request.json()
@@ -50,7 +32,7 @@ export async function PUT(
     }
 
     // UPDATE com RLS (auth.uid() filtra automaticamente)
-    const { data: categoryData, error: categoryError } = await supabase
+    const { data: categoryData, error: categoryError } = await auth.supabase
       .from('categories')
       .update({ name, icon, color })
       .eq('id', id)
@@ -93,31 +75,14 @@ export async function DELETE(
   try {
     const { id } = await params
 
-    // Pega token do cookie
-    const cookieStore = await cookies()
-    const token = cookieStore.get('access_token')?.value
-
-    if (!token) {
-      return NextResponse.json(
-        { error: 'Token não fornecido' },
-        { status: 401 }
-      )
-    }
-
-    // Cria client autenticado com o token
-    const supabase = createAuthenticatedClient(token)
-
-    const { data: userData, error: userError } = await supabase.auth.getUser()
-
-    if (userError || !userData.user) {
-      return NextResponse.json(
-        { error: 'Token inválido ou expirado' },
-        { status: 401 }
-      )
+    // Valida autenticação
+    const auth = await validateAuth()
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
 
     // DELETE com RLS (auth.uid() filtra automaticamente)
-    const { error: deleteError } = await supabase
+    const { error: deleteError } = await auth.supabase
       .from('categories')
       .delete()
       .eq('id', id)
