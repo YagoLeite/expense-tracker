@@ -89,6 +89,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Cor é obrigatório' }, { status: 400 })
     }
 
+    console.log('Tentando criar categoria para user_id:', userData.user.id)
+    console.log('Payload:', { name, icon, color })
+
     const { data: categoryData, error: categoryError } = await supabase
       .from('categories')
       .insert({ name, icon, color, user_id: userData.user.id })
@@ -97,6 +100,7 @@ export async function POST(request: NextRequest) {
 
     if (categoryError) {
       console.error('Erro ao criar categoria:', categoryError)
+      console.error('User ID:', userData.user.id)
       return NextResponse.json(
         { error: 'Error ao criar categoria' },
         { status: 500 }

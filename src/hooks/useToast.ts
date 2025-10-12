@@ -20,9 +20,9 @@ export function useToast() {
       status: 'success',
       duration: 3000,
       isClosable: true,
-      position: 'top',
+      position: 'bottom',
       containerStyle: {
-        marginTop: '60px', // Espaço para não cobrir header
+        marginBottom: '20px',
       },
     })
   }
@@ -34,9 +34,9 @@ export function useToast() {
       status: 'error',
       duration: 4000,
       isClosable: true,
-      position: 'top',
+      position: 'bottom',
       containerStyle: {
-        marginTop: '60px',
+        marginBottom: '20px',
       },
     })
   }
