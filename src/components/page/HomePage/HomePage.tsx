@@ -2,10 +2,18 @@
 // Server Component - Estrutura da página inicial
 
 import { Flex, Heading, Text } from '@chakra-ui/react'
+import { Suspense } from 'react'
 import { Button, Icon } from '@/components/ui'
 import { Header } from '@/components/features/navigation/Header/Header'
+import { ExpenseList } from '@/components/features/expenses/ExpenseList/ExpenseList'
+import { ExpenseListSkeleton } from '@/components/features/expenses/ExpenseList/ExpenseListSkeleton'
+import { ExpenseWithRelations } from '@/types/expenses'
 
-export function HomePage() {
+interface HomePageProps {
+  initialExpenses: ExpenseWithRelations[]
+}
+
+export function HomePage({ initialExpenses }: HomePageProps) {
   return (
     <Flex maxW="450px" mx="auto" px={4} py={6} direction="column" gap={6}>
       {/* Header com Navegação */}
@@ -41,21 +49,9 @@ export function HomePage() {
           Suas Despesas
         </Heading>
 
-        {/* Cards de despesas virão aqui */}
-        <Flex
-          bg="surfaceContainer"
-          p={4}
-          borderRadius="xl"
-          justify="center"
-          align="center"
-          minH="200px"
-        >
-          <Text fontSize="sm" color="onSurfaceVariant" textAlign="center">
-            Nenhuma despesa ainda.
-            <br />
-            Clique em &quot;Nova Despesa&quot; para começar!
-          </Text>
-        </Flex>
+        <Suspense fallback={<ExpenseListSkeleton />}>
+          <ExpenseList initialExpenses={initialExpenses} />
+        </Suspense>
       </Flex>
     </Flex>
   )
