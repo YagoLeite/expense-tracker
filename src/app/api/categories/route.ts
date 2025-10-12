@@ -1,17 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
 import { CreateCategoryInput } from '@/types/database'
+import { cookies } from 'next/headers'
 
 export async function GET(request: NextRequest) {
   try {
+    // Aceita token do header (client via axios) OU cookie (SSR)
     const authHeader = request.headers.get('authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const cookieStore = await cookies()
+    const cookieToken = cookieStore.get('access_token')?.value
+
+    const token = authHeader?.replace('Bearer ', '') || cookieToken
+
+    if (!token) {
       return NextResponse.json(
         { error: 'Token não fornecido' },
         { status: 401 }
       )
     }
-    const token = authHeader.replace('Bearer ', '')
     const { data: userData, error: userError } = await supabase.auth.getUser(
       token
     )
@@ -44,15 +50,19 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    // Aceita token do header (client via axios) OU cookie (SSR)
     const authHeader = request.headers.get('authorization')
+    const cookieStore = await cookies()
+    const cookieToken = cookieStore.get('access_token')?.value
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const token = authHeader?.replace('Bearer ', '') || cookieToken
+
+    if (!token) {
       return NextResponse.json(
         { error: 'Token não fornecido' },
         { status: 401 }
       )
     }
-    const token = authHeader.replace('Bearer ', '')
     const { data: userData, error: userError } = await supabase.auth.getUser(
       token
     )

@@ -38,11 +38,8 @@ export async function GET(request: NextRequest) {
       .eq('id', userData.user.id)
       .single()
 
-    if (profileError) {
-      console.error('Erro ao buscar perfil:', profileError)
-      console.error('User ID:', userData.user.id)
-      // Continua sem o perfil (pode não existir para usuários antigos)
-    }
+    // Se não encontrar perfil, retorna sem ele (usuários antigos)
+    // Não loga erro pois pode ser normal
 
     // 4. Retornar dados do usuário
     return NextResponse.json(

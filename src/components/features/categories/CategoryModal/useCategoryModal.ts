@@ -10,6 +10,7 @@ import { useState } from 'react'
 import { CATEGORY_ICONS } from '@/constants/categoryIcons'
 import { CATEGORY_COLORS } from '@/constants/categoryColors'
 import { useCreateCategory } from '@/query/createCategory/useCreateCategory'
+import { useToast } from '@/hooks/useToast'
 
 // Schema de validação
 const categorySchema = yup.object({
@@ -41,6 +42,7 @@ export function useCategoryModal() {
     onOpen: onIconPopoverOpen,
     onClose: onIconPopoverClose,
   } = useDisclosure()
+  const { showSuccess, showError } = useToast()
 
   // Só guarda o ID da categoria sendo editada
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(
@@ -54,10 +56,20 @@ export function useCategoryModal() {
   const { mutate: createCategoryMutate, isPending: isCreating } =
     useCreateCategory({
       onSuccess: () => {
+        showSuccess({
+          title: 'Categoria criada!',
+          description: 'Sua categoria foi criada com sucesso.',
+        })
         closeModal()
       },
       onError: error => {
         console.error('Erro ao criar categoria:', error)
+        showError({
+          title: 'Erro ao criar categoria',
+          description:
+            (error as any)?.response?.data?.error ||
+            'Não foi possível criar a categoria. Tente novamente.',
+        })
       },
     })
 

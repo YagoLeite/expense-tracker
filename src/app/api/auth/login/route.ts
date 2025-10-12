@@ -71,8 +71,10 @@ export async function POST(request: NextRequest) {
     )
 
     // Seta os cookies no response (servidor → cliente)
+    // httpOnly: true para cookies (SSR pode ler)
+    // Cliente usa localStorage (axios headers)
     response.cookies.set('access_token', authData.session.access_token, {
-      httpOnly: false, // Precisa ser acessível no JS (para axios)
+      httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 60 * 60 * 24 * 7, // 7 dias
@@ -80,7 +82,7 @@ export async function POST(request: NextRequest) {
     })
 
     response.cookies.set('refresh_token', authData.session.refresh_token, {
-      httpOnly: false,
+      httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 60 * 60 * 24 * 30, // 30 dias
