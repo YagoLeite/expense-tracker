@@ -21,6 +21,8 @@ export function UserInfo() {
     )
   }
 
+  const displayName = profile?.first_name || 'Usuário'
+
   return (
     <Flex
       bg="surfaceContainer"
@@ -32,7 +34,7 @@ export function UserInfo() {
       <Flex justify="space-between" align="center">
         <Flex direction="column">
           <Heading size="md" color="onSurface">
-            Olá, {profile?.first_name}! 👋
+            Olá, {displayName}! 👋
           </Heading>
           <Text fontSize="sm" color="onSurfaceVariant">
             {user?.email}

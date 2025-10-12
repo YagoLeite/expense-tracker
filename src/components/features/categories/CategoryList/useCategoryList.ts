@@ -2,6 +2,9 @@
 
 // 📋 Category List Logic
 
+import { useRef } from 'react'
+import { CategoryModalRef } from '../CategoryModal/CategoryModal'
+
 interface Category {
   id: string
   name: string
@@ -15,18 +18,19 @@ interface UseCategoryListProps {
 }
 
 export function useCategoryList({ initialCategories }: UseCategoryListProps) {
+  const modalRef = useRef<CategoryModalRef>(null)
+
   function handleCreate() {
-    console.log('Criar nova categoria')
-    // Depois: modalRef.current?.openModal()
+    modalRef.current?.openModal()
   }
 
   function handleEdit({ category }: { category: Category }) {
-    console.log('Editar categoria:', category)
-    // Depois: modalRef.current?.openModal({ data: category })
+    modalRef.current?.openModal({ data: category })
   }
 
   return {
     categories: initialCategories,
+    modalRef,
     handleCreate,
     handleEdit,
   }

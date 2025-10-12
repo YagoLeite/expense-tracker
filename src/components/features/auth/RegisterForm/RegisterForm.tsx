@@ -6,6 +6,7 @@
 import { Flex, Heading, Text } from '@chakra-ui/react'
 import { Button, Input } from '@/components/ui'
 import { MotionBox } from '@/components/animated/basic/MotionBox'
+import { AnimatePresence } from 'framer-motion'
 import { useRegisterForm } from './useRegisterForm'
 
 export function RegisterForm() {
@@ -73,24 +74,29 @@ export function RegisterForm() {
             />
 
             {/* Mensagem de erro geral */}
-            {isError && (
-              <MotionBox
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                mb={2}
-              >
-                <Flex
-                  bg="errorContainer"
-                  color="onErrorContainer"
-                  p={3}
-                  borderRadius="lg"
-                  fontSize="sm"
+            <AnimatePresence mode="wait">
+              {isError && (
+                <MotionBox
+                  key="register-error"
+                  initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                  transition={{ duration: 0.3 }}
+                  mb={2}
                 >
-                  {(error as any)?.response?.data?.error ||
-                    'Erro ao criar conta. Tente novamente.'}
-                </Flex>
-              </MotionBox>
-            )}
+                  <Flex
+                    bg="errorContainer"
+                    color="onErrorContainer"
+                    p={3}
+                    borderRadius="lg"
+                    fontSize="sm"
+                  >
+                    {(error as any)?.response?.data?.error ||
+                      'Erro ao criar conta. Tente novamente.'}
+                  </Flex>
+                </MotionBox>
+              )}
+            </AnimatePresence>
 
             <Button
               type="submit"

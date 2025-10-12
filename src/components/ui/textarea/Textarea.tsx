@@ -42,16 +42,17 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           minHeight="100px"
           bg="surfaceContainerLow"
           color="onSurface"
-          borderWidth="1px"
+          borderWidth="2px"
           borderColor={hasError ? 'error' : 'outline'}
           borderRadius="xl"
+          outline="none"
           _hover={{
             borderColor: hasError ? 'error' : 'onSurface/30',
           }}
           _focus={{
             borderColor: hasError ? 'error' : 'primary',
-            borderWidth: '2px',
             boxShadow: 'none',
+            outline: 'none',
           }}
           _placeholder={{
             color: 'onSurfaceVariant',
@@ -62,16 +63,16 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         />
 
         {/* Espaço reservado para erro/helper */}
-        <div style={{ minHeight: '20px', marginTop: '4px' }}>
+        <div style={{ height: '24px', paddingTop: '4px' }}>
           {/* Mensagem de Erro (animada) */}
           {hasError && (
             <MotionBox
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <Text fontSize="xs" color="error" mt={1}>
+              <Text fontSize="xs" color="error">
                 {error.message}
               </Text>
             </MotionBox>
@@ -79,7 +80,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
           {/* Helper Text */}
           {!hasError && helperText && (
-            <Text fontSize="xs" color="onSurfaceVariant" mt={1}>
+            <Text fontSize="xs" color="onSurfaceVariant">
               {helperText}
             </Text>
           )}
@@ -90,4 +91,3 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 )
 
 Textarea.displayName = 'Textarea'
-
