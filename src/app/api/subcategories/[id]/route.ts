@@ -44,3 +44,66 @@ export async function DELETE(
     )
   }
 }
+
+// PUT /api/subcategories/:id - Atualizar subcategoria
+
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params
+
+    if (!id) {
+      return NextResponse.json(
+        { error: 'ID da subcategoria não fornecido' },
+        { status: 400 }
+      )
+    }
+
+    const auth = await validateAuth()
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
+    }
+
+    const body = await request.json()
+    const { name, category_id } = body
+
+    const trimmedName = typeof name === 'string' ? name.trim() : ''
+
+    if (!trimmedName) {
+      return NextResponse.json({ error: 'Nome é obrigatório' }, { status: 400 })
+    }
+
+    if (!category_id) {
+      return NextResponse.json(
+        { error: 'Categoria é obrigatória' },
+        { status: 400 }
+      )
+    }
+
+    const { error: updateError } = await auth.supabase
+      .from('subcategories')
+      .update({ name: trimmedName, category_id })
+      .eq('id', id)
+
+    if (updateError) {
+      console.error('Erro ao atualizar subcategoria:', updateError)
+      return NextResponse.json(
+        { error: 'Erro ao atualizar subcategoria' },
+        { status: 500 }
+      )
+    }
+
+    return NextResponse.json(
+      { message: 'Subcategoria atualizada com sucesso' },
+      { status: 200 }
+    )
+  } catch (error) {
+    console.error('Erro ao atualizar subcategoria:', error)
+    return NextResponse.json(
+      { error: 'Erro ao atualizar subcategoria' },
+      { status: 500 }
+    )
+  }
+}

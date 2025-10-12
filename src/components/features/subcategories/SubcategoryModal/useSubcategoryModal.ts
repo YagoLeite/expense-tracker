@@ -6,6 +6,7 @@ import { useRef } from 'react'
 import { useDisclosure } from '@chakra-ui/react'
 import { useForm } from 'react-hook-form'
 import { useCreateSubcategory } from '@/query/createSubcategory/useCreateSubcategory'
+import { useUpdateSubcategory } from '@/query/updateSubcategory/useUpdateSubcategory'
 
 interface SubcategoryFormData {
   name: string
@@ -29,7 +30,10 @@ export function useSubcategoryModal() {
     reset,
   } = useForm<SubcategoryFormData>()
 
-  const { mutate: createSubcategory, isPending } = useCreateSubcategory()
+  const { mutateAsync: createSubcategory, isPending: isCreatePending } =
+    useCreateSubcategory()
+  const { mutateAsync: updateSubcategory, isPending: isUpdatePending } =
+    useUpdateSubcategory()
 
   function open({
     categoryId,
@@ -56,12 +60,26 @@ export function useSubcategoryModal() {
     closeModal()
   }
 
-  function onSubmit(data: SubcategoryFormData) {
-    createSubcategory(data, {
-      onSuccess: () => {
-        onClose()
-      },
-    })
+  async function onSubmit(data: SubcategoryFormData) {
+    const payload = {
+      name: data.name.trim(),
+      category_id: data.category_id,
+    }
+
+    try {
+      if (subcategoryIdRef.current) {
+        await updateSubcategory({
+          id: subcategoryIdRef.current,
+          ...payload,
+        })
+      } else {
+        await createSubcategory(payload)
+      }
+
+      onClose()
+    } catch (error) {
+      console.error('Erro ao salvar subcategoria:', error)
+    }
   }
 
   return {
@@ -71,7 +89,7 @@ export function useSubcategoryModal() {
     register,
     handleSubmit: handleSubmit(onSubmit),
     errors,
-    isPending,
+    isPending: isCreatePending || isUpdatePending,
     open,
     onClose,
   }
