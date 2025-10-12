@@ -12,3 +12,5 @@ export type { TextareaProps } from './textarea/Textarea'
 
 export { Flex } from './flex/Flex'
 export type { FlexProps } from './flex/Flex'
+
+export { Icon } from './icon/Icon'
