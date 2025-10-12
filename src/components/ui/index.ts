@@ -16,3 +16,6 @@ export type { FlexProps } from './flex/Flex'
 export { Icon } from './icon/Icon'
 
 export { ActionPopover } from './ActionPopover/ActionPopover'
+
+export { DeleteConfirmModal } from './DeleteConfirmModal/DeleteConfirmModal'
+export type { DeleteConfirmModalRef } from './DeleteConfirmModal/DeleteConfirmModal'

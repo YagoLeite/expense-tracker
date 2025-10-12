@@ -5,6 +5,7 @@
 import { useRef } from 'react'
 import { CategoryModalRef } from '../CategoryModal/CategoryModal'
 import { SubcategoryModalRef } from '@/components/features/subcategories/SubcategoryModal/SubcategoryModal'
+import { DeleteConfirmModalRef } from '@/components/ui'
 import { useGetCategories } from '@/query/getCategories/useGetCategories'
 
 interface Category {
@@ -23,6 +24,7 @@ interface UseCategoryListProps {
 export function useCategoryList({ initialCategories }: UseCategoryListProps) {
   const categoryModalRef = useRef<CategoryModalRef>(null)
   const subcategoryModalRef = useRef<SubcategoryModalRef>(null)
+  const deleteModalRef = useRef<DeleteConfirmModalRef>(null)
 
   const {
     data: categories,
@@ -41,8 +43,14 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
   }
 
   function handleDeleteCategory({ category }: { category: Category }) {
-    // TODO: Abrir modal de confirmação de delete de categoria
-    console.log('Delete category:', category.id)
+    deleteModalRef.current?.open({
+      itemName: category.name,
+      itemType: 'categoria',
+      onConfirm: async () => {
+        // TODO: Implementar delete de categoria
+        console.log('Delete category:', category.id)
+      },
+    })
   }
 
   function handleAddSubcategory({ categoryId }: { categoryId: string }) {
@@ -57,8 +65,14 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
   }
 
   function handleDeleteSubcategory({ subcategory }: { subcategory: any }) {
-    // TODO: Abrir modal de confirmação de delete de subcategoria
-    console.log('Delete subcategory:', subcategory.id)
+    deleteModalRef.current?.open({
+      itemName: subcategory.name,
+      itemType: 'subcategoria',
+      onConfirm: async () => {
+        // TODO: Implementar delete de subcategoria
+        console.log('Delete subcategory:', subcategory.id)
+      },
+    })
   }
 
   return {
@@ -67,6 +81,7 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
     isError,
     categoryModalRef,
     subcategoryModalRef,
+    deleteModalRef,
     handleCreateCategory,
     handleEditCategory,
     handleDeleteCategory,

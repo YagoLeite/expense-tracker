@@ -4,7 +4,7 @@
 // Client Component - Lista de categorias com botão criar
 
 import { Flex, Text, Spinner } from '@chakra-ui/react'
-import { Button, Icon } from '@/components/ui'
+import { Button, Icon, DeleteConfirmModal } from '@/components/ui'
 import { CategoryCard } from '../CategoryCard/CategoryCard'
 import { CategoryModal } from '../CategoryModal/CategoryModal'
 import { SubcategoryModal } from '@/components/features/subcategories/SubcategoryModal/SubcategoryModal'
@@ -39,6 +39,7 @@ export function CategoryList({ initialCategories }: CategoryListProps) {
     isError,
     categoryModalRef,
     subcategoryModalRef,
+    deleteModalRef,
     handleCreateCategory,
     handleEditCategory,
     handleDeleteCategory,
@@ -138,6 +139,7 @@ export function CategoryList({ initialCategories }: CategoryListProps) {
       {/* Modais */}
       <CategoryModal ref={categoryModalRef} />
       <SubcategoryModal ref={subcategoryModalRef} />
+      <DeleteConfirmModal ref={deleteModalRef} />
     </>
   )
 }
