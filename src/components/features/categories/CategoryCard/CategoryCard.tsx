@@ -7,6 +7,7 @@ import { Flex, Heading, Text } from '@chakra-ui/react'
 import { AnimatePresence } from 'framer-motion'
 import { Icon } from '@/components/ui'
 import { MotionFlex } from '@/components/animated/basic'
+import { SubcategoryCard } from '@/components/features/subcategories/SubcategoryCard/SubcategoryCard'
 import { useCategoryCard } from './useCategoryCard'
 
 interface Category {
@@ -21,13 +22,21 @@ interface Category {
 interface CategoryCardProps {
   category: Category
   onEdit: () => void
+  onAddSubcategory: () => void
+  onEditSubcategory?: (subcategory: any) => void
 }
 
-export function CategoryCard({ category, onEdit }: CategoryCardProps) {
+export function CategoryCard({
+  category,
+  onEdit,
+  onAddSubcategory,
+  onEditSubcategory,
+}: CategoryCardProps) {
   const { isExpanded, toggleExpand, handleEditClick, handleAddSubcategory } =
     useCategoryCard({
       category,
       onEdit,
+      onAddSubcategory,
     })
 
   // Mock de subcategorias (depois vem da API)
@@ -111,19 +120,10 @@ export function CategoryCard({ category, onEdit }: CategoryCardProps) {
                         hidden: { opacity: 0, x: -10 },
                         visible: { opacity: 1, x: 0 },
                       }}
-                      bg="surfaceContainerHigh"
-                      p={3}
-                      borderRadius="lg"
-                      align="center"
-                      justify="space-between"
                     >
-                      <Text fontSize="sm" color="onSurface">
-                        {sub.name}
-                      </Text>
-                      <Icon
-                        name="more_vert"
-                        size={18}
-                        color="onSurfaceVariant"
+                      <SubcategoryCard
+                        subcategory={sub}
+                        onEdit={() => onEditSubcategory?.(sub)}
                       />
                     </MotionFlex>
                   ))}

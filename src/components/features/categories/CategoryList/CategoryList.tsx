@@ -7,6 +7,7 @@ import { Flex, Text, Spinner } from '@chakra-ui/react'
 import { Button, Icon } from '@/components/ui'
 import { CategoryCard } from '../CategoryCard/CategoryCard'
 import { CategoryModal } from '../CategoryModal/CategoryModal'
+import { SubcategoryModal } from '@/components/features/subcategories/SubcategoryModal/SubcategoryModal'
 import { useCategoryList } from './useCategoryList'
 
 interface Category {
@@ -23,16 +24,30 @@ interface CategoryListProps {
 }
 
 export function CategoryList({ initialCategories }: CategoryListProps) {
-  const { categories, isLoading, isError, modalRef, handleCreate, handleEdit } =
-    useCategoryList({
-      initialCategories,
-    })
+  const {
+    categories,
+    isLoading,
+    isError,
+    categoryModalRef,
+    subcategoryModalRef,
+    handleCreateCategory,
+    handleEditCategory,
+    handleAddSubcategory,
+    handleEditSubcategory,
+  } = useCategoryList({
+    initialCategories,
+  })
 
   return (
     <>
       <Flex direction="column" gap={4}>
         {/* Botão Nova Categoria */}
-        <Button variant="primary" size="lg" fullWidth onClick={handleCreate}>
+        <Button
+          variant="primary"
+          size="lg"
+          fullWidth
+          onClick={handleCreateCategory}
+        >
           <Flex align="center" gap={2}>
             <Icon name="add" size={20} color="onPrimary" />
             Nova Categoria
@@ -94,13 +109,20 @@ export function CategoryList({ initialCategories }: CategoryListProps) {
             <CategoryCard
               key={category.id}
               category={category}
-              onEdit={() => handleEdit({ category })}
+              onEdit={() => handleEditCategory({ category })}
+              onAddSubcategory={() =>
+                handleAddSubcategory({ categoryId: category.id })
+              }
+              onEditSubcategory={subcategory =>
+                handleEditSubcategory({ subcategory })
+              }
             />
           ))}
       </Flex>
 
-      {/* Modal */}
-      <CategoryModal ref={modalRef} />
+      {/* Modais */}
+      <CategoryModal ref={categoryModalRef} />
+      <SubcategoryModal ref={subcategoryModalRef} />
     </>
   )
 }

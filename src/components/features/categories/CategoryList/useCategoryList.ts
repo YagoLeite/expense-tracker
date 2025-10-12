@@ -4,6 +4,7 @@
 
 import { useRef } from 'react'
 import { CategoryModalRef } from '../CategoryModal/CategoryModal'
+import { SubcategoryModalRef } from '@/components/features/subcategories/SubcategoryModal/SubcategoryModal'
 import { useGetCategories } from '@/query/getCategories/useGetCategories'
 
 interface Category {
@@ -20,7 +21,8 @@ interface UseCategoryListProps {
 }
 
 export function useCategoryList({ initialCategories }: UseCategoryListProps) {
-  const modalRef = useRef<CategoryModalRef>(null)
+  const categoryModalRef = useRef<CategoryModalRef>(null)
+  const subcategoryModalRef = useRef<SubcategoryModalRef>(null)
 
   const {
     data: categories,
@@ -30,20 +32,34 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
     initialData: initialCategories,
   })
 
-  function handleCreate() {
-    modalRef.current?.openModal()
+  function handleCreateCategory() {
+    categoryModalRef.current?.openModal()
   }
 
-  function handleEdit({ category }: { category: Category }) {
-    modalRef.current?.openModal({ data: category })
+  function handleEditCategory({ category }: { category: Category }) {
+    categoryModalRef.current?.openModal({ data: category })
+  }
+
+  function handleAddSubcategory({ categoryId }: { categoryId: string }) {
+    subcategoryModalRef.current?.open({ categoryId })
+  }
+
+  function handleEditSubcategory({ subcategory }: { subcategory: any }) {
+    subcategoryModalRef.current?.open({
+      categoryId: subcategory.category_id,
+      subcategory,
+    })
   }
 
   return {
     categories: categories || [],
     isLoading,
     isError,
-    modalRef,
-    handleCreate,
-    handleEdit,
+    categoryModalRef,
+    subcategoryModalRef,
+    handleCreateCategory,
+    handleEditCategory,
+    handleAddSubcategory,
+    handleEditSubcategory,
   }
 }

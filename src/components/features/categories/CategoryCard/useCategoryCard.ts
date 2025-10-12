@@ -16,9 +16,14 @@ interface Category {
 interface UseCategoryCardProps {
   category: Category
   onEdit: () => void
+  onAddSubcategory: () => void
 }
 
-export function useCategoryCard({ category, onEdit }: UseCategoryCardProps) {
+export function useCategoryCard({
+  category,
+  onEdit,
+  onAddSubcategory,
+}: UseCategoryCardProps) {
   const [isExpanded, setIsExpanded] = useState(false)
 
   function toggleExpand() {
@@ -30,10 +35,9 @@ export function useCategoryCard({ category, onEdit }: UseCategoryCardProps) {
     onEdit()
   }
 
-  function handleAddSubcategory(e: React.MouseEvent) {
+  function handleAddSubcategoryClick(e: React.MouseEvent) {
     e.stopPropagation()
-    // TODO: Abrir modal de criar subcategoria
-    console.log('Adicionar subcategoria para:', category.name)
+    onAddSubcategory()
   }
 
   return {
@@ -41,6 +45,6 @@ export function useCategoryCard({ category, onEdit }: UseCategoryCardProps) {
     isExpanded,
     toggleExpand,
     handleEditClick,
-    handleAddSubcategory,
+    handleAddSubcategory: handleAddSubcategoryClick,
   }
 }
