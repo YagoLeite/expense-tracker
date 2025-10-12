@@ -12,7 +12,10 @@ import {
   ModalBody,
   ModalFooter,
   Flex,
-  Text,
+  FormControl,
+  FormLabel,
+  Input,
+  FormErrorMessage,
 } from '@chakra-ui/react'
 import { Button } from '@/components/ui'
 import { useSubcategoryModal } from './useSubcategoryModal'
@@ -28,7 +31,16 @@ export const SubcategoryModal = forwardRef<
   SubcategoryModalRef,
   SubcategoryModalProps
 >((props, ref) => {
-  const { isOpen, onClose, isEditMode, open } = useSubcategoryModal()
+  const {
+    isOpen,
+    onClose,
+    isEditMode,
+    open,
+    register,
+    handleSubmit,
+    errors,
+    isPending,
+  } = useSubcategoryModal()
 
   // Expõe métodos para o componente pai
   useImperativeHandle(ref, () => ({
@@ -40,24 +52,51 @@ export const SubcategoryModal = forwardRef<
     <Modal isOpen={isOpen} onClose={onClose} size="sm" isCentered>
       <ModalOverlay bg="scrim" />
       <ModalContent bg="surfaceContainerHigh" mx={4}>
-        <ModalHeader color="onSurface" pb={2}>
-          {isEditMode ? 'Editar Subcategoria' : 'Nova Subcategoria'}
-        </ModalHeader>
+        <form onSubmit={handleSubmit}>
+          <ModalHeader color="onSurface" pb={2}>
+            {isEditMode ? 'Editar Subcategoria' : 'Nova Subcategoria'}
+          </ModalHeader>
 
-        <ModalBody>
-          <Flex direction="column" gap={4}>
-            <Text color="onSurfaceVariant" fontSize="sm">
-              TODO: Form de subcategoria (só nome)
-            </Text>
-          </Flex>
-        </ModalBody>
+          <ModalBody>
+            <Flex direction="column" gap={4}>
+              {/* Campo Nome */}
+              <FormControl isInvalid={!!errors.name}>
+                <FormLabel color="onSurface">Nome da subcategoria</FormLabel>
+                <Input
+                  {...register('name', {
+                    required: 'Nome é obrigatório',
+                    minLength: {
+                      value: 2,
+                      message: 'Nome deve ter pelo menos 2 caracteres',
+                    },
+                  })}
+                  placeholder="Ex: Restaurante, Supermercado..."
+                  bg="surfaceContainerHighest"
+                  borderColor="outline"
+                  color="onSurface"
+                  _placeholder={{ color: 'onSurfaceVariant' }}
+                  _hover={{ borderColor: 'primary' }}
+                  _focus={{ borderColor: 'primary', boxShadow: 'none' }}
+                />
+                {errors.name && (
+                  <FormErrorMessage>{errors.name.message}</FormErrorMessage>
+                )}
+              </FormControl>
 
-        <ModalFooter gap={3}>
-          <Button variant="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button variant="primary">{isEditMode ? 'Salvar' : 'Criar'}</Button>
-        </ModalFooter>
+              {/* Campo category_id (hidden) */}
+              <input type="hidden" {...register('category_id')} />
+            </Flex>
+          </ModalBody>
+
+          <ModalFooter gap={3}>
+            <Button variant="ghost" onClick={onClose} isDisabled={isPending}>
+              Cancelar
+            </Button>
+            <Button variant="primary" type="submit" isLoading={isPending}>
+              {isEditMode ? 'Salvar' : 'Criar'}
+            </Button>
+          </ModalFooter>
+        </form>
       </ModalContent>
     </Modal>
   )

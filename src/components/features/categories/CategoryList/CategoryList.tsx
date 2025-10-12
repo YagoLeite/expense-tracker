@@ -10,6 +10,14 @@ import { CategoryModal } from '../CategoryModal/CategoryModal'
 import { SubcategoryModal } from '@/components/features/subcategories/SubcategoryModal/SubcategoryModal'
 import { useCategoryList } from './useCategoryList'
 
+interface Subcategory {
+  id: string
+  name: string
+  category_id: string
+  user_id: string
+  created_at: string
+}
+
 interface Category {
   id: string
   name: string
@@ -17,6 +25,7 @@ interface Category {
   color: string
   user_id: string
   created_at: string
+  subcategories: Subcategory[]
 }
 
 interface CategoryListProps {
