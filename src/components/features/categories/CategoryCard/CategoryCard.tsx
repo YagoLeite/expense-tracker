@@ -134,7 +134,7 @@ export function CategoryCard({
               <Flex
                 as="button"
                 onClick={handleAddSubcategory}
-                mt={subcategories.length > 0 ? 2 : 0}
+                mt={2}
                 p={3}
                 bg="surfaceContainerHigh"
                 borderRadius="lg"
