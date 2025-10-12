@@ -1,14 +1,17 @@
 // 🔒 Layout Autenticado
-// Server Component - Envolve páginas autenticadas
+// Server Component - Busca dados do usuário NO SERVIDOR
 
 import { AuthProvider } from '@/contexts/AuthContext'
+import { getUserFromServer } from '@/lib/get-user-server'
 
-export default function AuthenticatedLayout({
+export default async function AuthenticatedLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  // Middleware já verificou autenticação
-  // Só precisa envolver com o AuthProvider
-  return <AuthProvider>{children}</AuthProvider>
+  // Busca dados do usuário NO SERVIDOR! 🚀
+  const userData = await getUserFromServer()
+
+  // Passa como initialData para o AuthProvider
+  return <AuthProvider initialData={userData}>{children}</AuthProvider>
 }

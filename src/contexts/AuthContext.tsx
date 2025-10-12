@@ -18,13 +18,13 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 interface AuthProviderProps {
   children: ReactNode
-  initialData?: GetUserResponse
+  initialData?: GetUserResponse | null
 }
 
 export function AuthProvider({ children, initialData }: AuthProviderProps) {
   const { data, isLoading, isError } = useGetUser({
-    initialData,
-    enabled: !!initialData || typeof window !== 'undefined',
+    initialData: initialData || undefined,
+    enabled: true,
   })
 
   const value: AuthContextType = {
