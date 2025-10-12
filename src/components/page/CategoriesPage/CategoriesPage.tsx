@@ -6,6 +6,14 @@ import { Header } from '@/components/features/navigation/Header/Header'
 import { Icon } from '@/components/ui'
 import { CategoryList } from '@/components/features/categories/CategoryList/CategoryList'
 
+interface Subcategory {
+  id: string
+  name: string
+  category_id: string
+  user_id: string
+  created_at: string
+}
+
 interface Category {
   id: string
   name: string
@@ -13,6 +21,7 @@ interface Category {
   color: string
   user_id: string
   created_at: string
+  subcategories: Subcategory[]
 }
 
 interface CategoriesPageProps {
