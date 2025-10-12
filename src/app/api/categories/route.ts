@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { createAuthenticatedClient } from '@/lib/supabase-auth'
 import { CreateCategoryInput } from '@/types/database'
 import { cookies } from 'next/headers'
 
@@ -18,26 +18,32 @@ export async function GET(request: NextRequest) {
         { status: 401 }
       )
     }
-    const { data: userData, error: userError } = await supabase.auth.getUser(
-      token
-    )
+
+    // Cria client autenticado com o token
+    const supabase = createAuthenticatedClient(token)
+
+    // Verifica se o token é válido
+    const { data: userData, error: userError } = await supabase.auth.getUser()
     if (userError || !userData.user) {
       return NextResponse.json(
         { error: 'Token inválido ou expirado' },
         { status: 401 }
       )
     }
+
+    // Busca categorias (RLS vai filtrar automaticamente por auth.uid())
     const { data: categoriesData, error: categoriesError } = await supabase
       .from('categories')
       .select('*')
-      .eq('user_id', userData.user.id)
+
     if (categoriesError) {
       console.error('Erro ao buscar categorias:', categoriesError)
       return NextResponse.json(
-        { error: 'Error ao buscar categorias' },
+        { error: 'Erro ao buscar categorias' },
         { status: 500 }
       )
     }
+
     return NextResponse.json({ categories: categoriesData }, { status: 200 })
   } catch (error) {
     console.error('Erro ao buscar categorias:', error)
@@ -63,9 +69,12 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       )
     }
-    const { data: userData, error: userError } = await supabase.auth.getUser(
-      token
-    )
+
+    // Cria client autenticado com o token
+    const supabase = createAuthenticatedClient(token)
+
+    // Verifica se o token é válido
+    const { data: userData, error: userError } = await supabase.auth.getUser()
     if (userError || !userData.user) {
       return NextResponse.json(
         { error: 'Token inválido ou expirado' },
@@ -89,9 +98,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Cor é obrigatório' }, { status: 400 })
     }
 
-    console.log('Tentando criar categoria para user_id:', userData.user.id)
-    console.log('Payload:', { name, icon, color })
-
+    // INSERT com RLS (auth.uid() automaticamente pega do token)
     const { data: categoryData, error: categoryError } = await supabase
       .from('categories')
       .insert({ name, icon, color, user_id: userData.user.id })
@@ -100,9 +107,8 @@ export async function POST(request: NextRequest) {
 
     if (categoryError) {
       console.error('Erro ao criar categoria:', categoryError)
-      console.error('User ID:', userData.user.id)
       return NextResponse.json(
-        { error: 'Error ao criar categoria' },
+        { error: 'Erro ao criar categoria' },
         { status: 500 }
       )
     }

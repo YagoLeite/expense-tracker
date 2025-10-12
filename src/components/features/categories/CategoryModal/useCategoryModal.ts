@@ -11,6 +11,7 @@ import { CATEGORY_ICONS } from '@/constants/categoryIcons'
 import { CATEGORY_COLORS } from '@/constants/categoryColors'
 import { useCreateCategory } from '@/query/createCategory/useCreateCategory'
 import { useToast } from '@/hooks/useToast'
+import { useUpdateCategory } from '@/query/updateCategory/useUpdateCategory'
 
 // Schema de validação
 const categorySchema = yup.object({
@@ -69,6 +70,26 @@ export function useCategoryModal() {
           description:
             (error as any)?.response?.data?.error ||
             'Não foi possível criar a categoria. Tente novamente.',
+        })
+      },
+    })
+
+  const { mutate: updateCategoryMutate, isPending: isUpdating } =
+    useUpdateCategory({
+      onSuccess: () => {
+        showSuccess({
+          title: 'Categoria atualizada!',
+          description: 'Sua categoria foi atualizada com sucesso.',
+        })
+        closeModal()
+      },
+      onError: error => {
+        console.error('Erro ao atualizar categoria:', error)
+        showError({
+          title: 'Erro ao atualizar categoria',
+          description:
+            (error as any)?.response?.data?.error ||
+            'Não foi possível atualizar a categoria. Tente novamente.',
         })
       },
     })
@@ -140,7 +161,7 @@ export function useCategoryModal() {
           id: editingCategoryId,
           ...payload,
         })
-        // updateCategoryMutate({ id: editingCategoryId, ...payload })
+        updateCategoryMutate({ id: editingCategoryId, ...payload })
         // TODO: Implementar mutation de update
       } else {
         // Criar nova categoria
@@ -158,7 +179,7 @@ export function useCategoryModal() {
     errors: form.formState.errors,
     onSubmit,
     isCreating,
-
+    isUpdating,
     // Ícone
     selectedIcon,
     iconSearch,

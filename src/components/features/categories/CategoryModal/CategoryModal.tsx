@@ -51,6 +51,7 @@ export const CategoryModal = forwardRef<CategoryModalRef>((props, ref) => {
     selectedColor,
     colors,
     handleColorSelect,
+    isUpdating,
   } = useCategoryModal()
 
   // Expõe funções via ref
@@ -283,7 +284,7 @@ export const CategoryModal = forwardRef<CategoryModalRef>((props, ref) => {
                   type="submit"
                   variant="primary"
                   fullWidth
-                  isLoading={isCreating}
+                  isLoading={isCreating || isUpdating}
                 >
                   {isEditMode ? 'Salvar' : 'Criar'}
                 </Button>
