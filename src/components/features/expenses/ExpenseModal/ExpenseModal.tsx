@@ -2,7 +2,14 @@
 
 // 💼 Expense Modal Component
 
-import { forwardRef, useImperativeHandle, useMemo, useState } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {
   Modal,
   ModalOverlay,
@@ -14,7 +21,11 @@ import {
   Flex,
   Text,
 } from '@chakra-ui/react'
-import { AutocompleteInput, AutocompleteSuggestion } from '@/components/ui'
+import {
+  AutocompleteInput,
+  AutocompleteInputHandles,
+  AutocompleteSuggestion,
+} from '@/components/ui'
 import { ExpenseModalRef, useExpenseModal } from './useExpenseModal'
 
 interface ExpenseModalProps {}
@@ -34,6 +45,7 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
     const [selectedSuggestionId, setSelectedSuggestionId] = useState<
       string | null
     >(null)
+    const autocompleteRef = useRef<AutocompleteInputHandles>(null)
 
     useImperativeHandle(ref, () => ({
       open,
@@ -61,7 +73,16 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
       onClose()
       setInputValue('')
       setSelectedSuggestionId(null)
+      autocompleteRef.current?.blur()
     }
+
+    useEffect(() => {
+      if (isOpen) {
+        requestAnimationFrame(() => {
+          autocompleteRef.current?.focus()
+        })
+      }
+    }, [isOpen])
 
     return (
       <Modal isOpen={isOpen} onClose={handleClose} size="md" isCentered>
@@ -71,6 +92,7 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
           <ModalBody>
             <Flex direction="column" gap={4}>
               <AutocompleteInput
+                ref={autocompleteRef}
                 label="Subcategoria"
                 value={inputValue}
                 onChange={handleInputChange}
@@ -78,15 +100,12 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
                 suggestions={suggestions.map(suggestion => ({
                   id: suggestion.id,
                   label: suggestion.name,
-                  description: suggestion.category
-                    ? `Categoria: ${suggestion.category.name}`
-                    : undefined,
-                  metadata: `Utilizada ${suggestion.usageCount}x`,
                 }))}
                 onSelectSuggestion={handleSuggestionSelect}
                 selectedSuggestionId={selectedSuggestionId}
                 isLoading={suggestionsQuery.isLoading}
                 placeholder="Digite ou selecione uma subcategoria"
+                autoFocus
                 helperText="Você pode escolher uma subcategoria existente ou criar uma nova."
                 emptyMessage="Nenhuma sugestão encontrada"
               />

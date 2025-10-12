@@ -4,6 +4,7 @@
 // Renderiza ícones usando a fonte Material Symbols
 
 import { Text } from '@chakra-ui/react'
+import { CSSProperties } from 'react'
 
 interface IconProps {
   name: string // Nome do ícone (ex: 'restaurant', 'home', 'add')
@@ -11,6 +12,7 @@ interface IconProps {
   size?: number // Tamanho em pixels (padrão: 24)
   color?: string // Cor semântica (ex: 'primary', 'error')
   className?: string
+  style?: CSSProperties
 }
 
 export function Icon({
@@ -19,6 +21,7 @@ export function Icon({
   size = 24,
   color,
   className,
+  style,
 }: IconProps) {
   return (
     <Text
@@ -35,6 +38,7 @@ export function Icon({
         fontVariationSettings: filled
           ? "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24"
           : "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24",
+        ...style,
       }}
     >
       {name}

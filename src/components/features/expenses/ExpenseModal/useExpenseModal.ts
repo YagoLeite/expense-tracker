@@ -23,9 +23,11 @@ export function useExpenseModal() {
 
   const debouncedSearch = useDebounce(searchTerm, 300)
 
+  const hasSearchTerm = debouncedSearch.length > 0
+
   const suggestionsEnabled = useMemo(() => {
-    return isOpen && (isInputFocused || debouncedSearch.length > 0)
-  }, [isInputFocused, debouncedSearch, isOpen])
+    return isOpen && (isInputFocused || hasSearchTerm)
+  }, [isOpen, isInputFocused, hasSearchTerm])
 
   const suggestionsQuery = useSubcategorySuggestions({
     search: debouncedSearch,

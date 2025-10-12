@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  ForwardedRef,
   forwardRef,
   useCallback,
   useEffect,
@@ -35,7 +34,8 @@ export interface AutocompleteInputHandles {
   blur: () => void
 }
 
-interface AutocompleteInputProps extends Omit<InputProps, 'onChange'> {
+interface AutocompleteInputProps
+  extends Omit<InputProps, 'onChange' | 'value' | 'defaultValue'> {
   label?: string
   value: string
   onChange: (value: string) => void
@@ -71,10 +71,18 @@ export const AutocompleteInput = forwardRef<
   ref
 ) {
   const inputRef = useRef<HTMLInputElement | null>(null)
-  const containerRef = useRef<HTMLDivElement | null>(null)
   const [isFocused, setIsFocused] = useState(false)
+  const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const isDropdownVisible = isFocused && (suggestions.length > 0 || isLoading)
+  const hasDropdownContent = isLoading || suggestions.length > 0
+  const isDropdownVisible = isFocused && hasDropdownContent
+
+  function clearBlurTimeout() {
+    if (blurTimeoutRef.current) {
+      clearTimeout(blurTimeoutRef.current)
+      blurTimeoutRef.current = null
+    }
+  }
 
   useImperativeHandle(
     ref,
@@ -99,16 +107,27 @@ export const AutocompleteInput = forwardRef<
   )
 
   const handleFocus = () => {
+    clearBlurTimeout()
     setIsFocused(true)
     onFocusChange?.(true)
   }
 
   const handleBlur = () => {
     // Small delay to allow suggestion click before closing dropdown
-    setTimeout(() => {
+    clearBlurTimeout()
+    blurTimeoutRef.current = setTimeout(() => {
       setIsFocused(false)
       onFocusChange?.(false)
     }, 100)
+  }
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') {
+      clearBlurTimeout()
+      setIsFocused(false)
+      onFocusChange?.(false)
+      inputRef.current?.blur()
+    }
   }
 
   const handleSuggestionMouseDown = (event: React.MouseEvent) => {
@@ -123,30 +142,19 @@ export const AutocompleteInput = forwardRef<
 
   useEffect(() => {
     return () => {
+      clearBlurTimeout()
       setIsFocused(false)
     }
   }, [])
 
   const renderDefaultSuggestion = (suggestion: AutocompleteSuggestion) => (
-    <Flex direction="column" gap={0.5}>
-      <Text fontSize="sm" color="onSurface" fontWeight="medium">
-        {suggestion.label}
-      </Text>
-      {suggestion.description && (
-        <Text fontSize="xs" color="onSurfaceVariant">
-          {suggestion.description}
-        </Text>
-      )}
-      {suggestion.metadata && (
-        <Text fontSize="xs" color="onSurfaceVariant">
-          {suggestion.metadata}
-        </Text>
-      )}
-    </Flex>
+    <Text fontSize="sm" color="onSurface" fontWeight="medium">
+      {suggestion.label}
+    </Text>
   )
 
   return (
-    <FormControl ref={containerRef} position="relative">
+    <FormControl position="relative">
       {label && (
         <FormLabel color="onSurface" fontSize="sm" fontWeight="medium">
           {label}
@@ -161,11 +169,14 @@ export const AutocompleteInput = forwardRef<
           onChange={event => handleInputChange(event.target.value)}
           onFocus={handleFocus}
           onBlur={handleBlur}
+          onKeyDown={handleKeyDown}
           autoComplete="off"
           bg="surfaceContainerHighest"
           color="onSurface"
           borderColor="outline"
           borderRadius="xl"
+          borderBottomLeftRadius={isDropdownVisible ? '0' : 'xl'}
+          borderBottomRightRadius={isDropdownVisible ? '0' : 'xl'}
           _hover={{ borderColor: 'primary' }}
           _focus={{ borderColor: 'primary', boxShadow: 'none' }}
           {...inputProps}
@@ -192,24 +203,30 @@ export const AutocompleteInput = forwardRef<
         </InputRightElement>
       </InputGroup>
 
-      {helperText && (
+      {/* {helperText && (
         <Text fontSize="xs" color="onSurfaceVariant" mt={2}>
           {helperText}
         </Text>
-      )}
+      )} */}
 
       {isDropdownVisible && (
         <Box
-          mt={2}
+          position="absolute"
+          top="100%"
+          left={0}
+          right={0}
           bg="surfaceContainerHigh"
-          borderRadius="xl"
+          borderBottomLeftRadius="xl"
+          borderBottomRightRadius="xl"
+          borderTopLeftRadius="0"
+          borderTopRightRadius="0"
           border="1px solid"
           borderColor="outline"
           boxShadow="lg"
           overflow="hidden"
           maxH="240px"
           overflowY="auto"
-          zIndex={10}
+          zIndex={20}
         >
           {suggestions.length === 0 && !isLoading && (
             <Flex align="center" justify="center" py={4} px={3}>
@@ -231,7 +248,6 @@ export const AutocompleteInput = forwardRef<
                 textAlign="left"
                 px={4}
                 py={3}
-                gap={2}
                 direction="column"
                 bg={isSelected ? 'surfaceContainerHighest' : 'transparent'}
                 _hover={{ bg: 'surfaceContainerHighest' }}
