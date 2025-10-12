@@ -12,7 +12,7 @@ export function useDeleteConfirmModal() {
     'categoria'
   )
   const [isDeleting, setIsDeleting] = useState(false)
-  const onConfirmRef = useRef<(() => void) | null>(null)
+  const onConfirmRef = useRef<(() => Promise<void> | void) | null>(null)
 
   function open({
     itemName,
@@ -21,7 +21,7 @@ export function useDeleteConfirmModal() {
   }: {
     itemName: string
     itemType: 'categoria' | 'subcategoria'
-    onConfirm: () => void
+    onConfirm: () => Promise<void> | void
   }) {
     setItemName(itemName)
     setItemType(itemType)

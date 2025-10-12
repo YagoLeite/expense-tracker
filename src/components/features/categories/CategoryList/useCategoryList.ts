@@ -7,6 +7,8 @@ import { CategoryModalRef } from '../CategoryModal/CategoryModal'
 import { SubcategoryModalRef } from '@/components/features/subcategories/SubcategoryModal/SubcategoryModal'
 import { DeleteConfirmModalRef } from '@/components/ui'
 import { useGetCategories } from '@/query/getCategories/useGetCategories'
+import { useDeleteSubcategory } from '@/query/deleteSubcategory/useDeleteSubcategory'
+import { useDeleteCategory } from '@/query/deleteCategory/useDeleteCategory'
 
 interface Category {
   id: string
@@ -34,6 +36,9 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
     initialData: initialCategories,
   })
 
+  const { mutateAsync: deleteCategoryMutation } = useDeleteCategory()
+  const { mutateAsync: deleteSubcategoryMutation } = useDeleteSubcategory()
+
   function handleCreateCategory() {
     categoryModalRef.current?.openModal()
   }
@@ -47,8 +52,7 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
       itemName: category.name,
       itemType: 'categoria',
       onConfirm: async () => {
-        // TODO: Implementar delete de categoria
-        console.log('Delete category:', category.id)
+        await deleteCategoryMutation(category.id)
       },
     })
   }
@@ -69,8 +73,7 @@ export function useCategoryList({ initialCategories }: UseCategoryListProps) {
       itemName: subcategory.name,
       itemType: 'subcategoria',
       onConfirm: async () => {
-        // TODO: Implementar delete de subcategoria
-        console.log('Delete subcategory:', subcategory.id)
+        await deleteSubcategoryMutation(subcategory.id)
       },
     })
   }

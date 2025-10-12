@@ -21,7 +21,7 @@ export interface DeleteConfirmModalRef {
   open: (params: {
     itemName: string
     itemType: 'categoria' | 'subcategoria'
-    onConfirm: () => void
+    onConfirm: () => Promise<void> | void
   }) => void
   close: () => void
 }
