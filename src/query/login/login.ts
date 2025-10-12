@@ -31,12 +31,8 @@ export async function login({
     password,
   })
 
-  // Salva tokens no localStorage para axios usar nos headers
-  // Cookies HTTP-only são para SSR (servidor consegue ler)
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('access_token', response.data.session.access_token)
-    localStorage.setItem('refresh_token', response.data.session.refresh_token)
-  }
+  // Cookies são setados automaticamente pelo backend via Set-Cookie
+  // Não precisa salvar nada no cliente
 
   return response.data
 }

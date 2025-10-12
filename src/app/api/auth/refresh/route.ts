@@ -7,21 +7,9 @@ import { supabase } from '@/lib/supabase'
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. Pegar refresh_token do body OU cookie
-    let refresh_token: string | undefined
-
-    try {
-      const body = await request.json()
-      refresh_token = body.refresh_token
-    } catch {
-      // Body vazio ou inválido, tenta pegar do cookie
-    }
-
-    // Fallback para cookie se não vier no body
-    if (!refresh_token) {
-      const cookieStore = await cookies()
-      refresh_token = cookieStore.get('refresh_token')?.value
-    }
+    // Pega refresh_token do cookie
+    const cookieStore = await cookies()
+    const refresh_token = cookieStore.get('refresh_token')?.value
 
     if (!refresh_token) {
       return NextResponse.json(
@@ -30,7 +18,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 2. Renovar a sessão usando o refresh_token
+    // Renovar a sessão usando o refresh_token
     const { data, error } = await supabase.auth.refreshSession({
       refresh_token,
     })
@@ -42,7 +30,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 3. Criar response e atualizar cookies
+    // Criar response e atualizar cookies
     const response = NextResponse.json(
       {
         message: 'Token renovado com sucesso!',

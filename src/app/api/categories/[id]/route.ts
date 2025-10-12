@@ -10,12 +10,9 @@ export async function PUT(
   try {
     const { id } = await params
 
-    // Aceita token do header (client via axios) OU cookie (SSR)
-    const authHeader = request.headers.get('authorization')
+    // Pega token do cookie
     const cookieStore = await cookies()
-    const cookieToken = cookieStore.get('access_token')?.value
-
-    const token = authHeader?.replace('Bearer ', '') || cookieToken
+    const token = cookieStore.get('access_token')?.value
 
     if (!token) {
       return NextResponse.json(
@@ -96,12 +93,9 @@ export async function DELETE(
   try {
     const { id } = await params
 
-    // Aceita token do header (client via axios) OU cookie (SSR)
-    const authHeader = request.headers.get('authorization')
+    // Pega token do cookie
     const cookieStore = await cookies()
-    const cookieToken = cookieStore.get('access_token')?.value
-
-    const token = authHeader?.replace('Bearer ', '') || cookieToken
+    const token = cookieStore.get('access_token')?.value
 
     if (!token) {
       return NextResponse.json(

@@ -5,12 +5,9 @@ import { cookies } from 'next/headers'
 
 export async function GET(request: NextRequest) {
   try {
-    // Aceita token do header (client via axios) OU cookie (SSR)
-    const authHeader = request.headers.get('authorization')
+    // Pega token do cookie
     const cookieStore = await cookies()
-    const cookieToken = cookieStore.get('access_token')?.value
-
-    const token = authHeader?.replace('Bearer ', '') || cookieToken
+    const token = cookieStore.get('access_token')?.value
 
     if (!token) {
       return NextResponse.json(
@@ -56,12 +53,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // Aceita token do header (client via axios) OU cookie (SSR)
-    const authHeader = request.headers.get('authorization')
+    // Pega token do cookie
     const cookieStore = await cookies()
-    const cookieToken = cookieStore.get('access_token')?.value
-
-    const token = authHeader?.replace('Bearer ', '') || cookieToken
+    const token = cookieStore.get('access_token')?.value
 
     if (!token) {
       return NextResponse.json(

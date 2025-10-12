@@ -2,7 +2,7 @@
 // Função para buscar categorias no servidor (SSR)
 
 import { createAuthenticatedClient } from '@/lib/supabase-auth'
-import { getValidToken } from '@/lib/server-auth-helper'
+import { getTokenFromCookies } from '@/lib/server-auth-helper'
 
 interface Category {
   id: string
@@ -15,8 +15,8 @@ interface Category {
 
 export async function getCategoriesFromServer(): Promise<Category[]> {
   try {
-    // Pega token válido (faz refresh automático se necessário)
-    const token = await getValidToken()
+    // Pega token do cookie
+    const token = await getTokenFromCookies()
 
     if (!token) {
       return []
