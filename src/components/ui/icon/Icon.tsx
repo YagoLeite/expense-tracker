@@ -4,7 +4,7 @@
 // Renderiza ícones usando a fonte Material Symbols
 
 import { Text } from '@chakra-ui/react'
-import { CSSProperties } from 'react'
+import { CSSProperties, useMemo } from 'react'
 
 interface IconProps {
   name: string // Nome do ícone (ex: 'restaurant', 'home', 'add')
@@ -23,10 +23,15 @@ export function Icon({
   className,
   style,
 }: IconProps) {
+  const classes = useMemo(() => {
+    const base = 'material-symbols-outlined'
+    return className ? `${base} ${className}` : base
+  }, [className])
   return (
     <Text
       as="span"
-      className={`material-symbols-outlined ${className || ''}`}
+      className={classes}
+      fontFamily="'Material Symbols Outlined'"
       fontSize={`${size}px`}
       lineHeight={1}
       display="inline-flex"
@@ -40,6 +45,7 @@ export function Icon({
           : "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24",
         ...style,
       }}
+      aria-hidden="true"
     >
       {name}
     </Text>
