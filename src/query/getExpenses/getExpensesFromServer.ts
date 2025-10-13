@@ -1,22 +1,36 @@
 // 📋 Get Expenses From Server
 // SSR: busca diretamente no Supabase usando o token do cookie
 
+import { cookies, headers } from 'next/headers'
 import { ExpenseWithRelations } from '@/types/expenses'
 
 export async function getExpensesFromServer(): Promise<ExpenseWithRelations[]> {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL
-    const requestUrl = baseUrl
-      ? new URL('/api/expenses', baseUrl).toString()
-      : '/api/expenses'
+    const cookieStore = await cookies()
+    const cookieHeader = cookieStore
+      .getAll()
+      .map(({ name, value }) => `${name}=${value}`)
+      .join('; ')
+
+    const baseFromEnv = process.env.NEXT_PUBLIC_APP_URL
+    const headersList = await headers()
+    const host = headersList.get('host') ?? 'localhost:3000'
+    const protocol = baseFromEnv?.startsWith('https')
+      ? 'https'
+      : process.env.NODE_ENV === 'production'
+      ? 'https'
+      : 'http'
+
+    const baseUrl = baseFromEnv ?? `${protocol}://${host}`
+    const requestUrl = new URL('/api/expenses', baseUrl).toString()
 
     const response = await fetch(requestUrl, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...(cookieHeader ? { Cookie: cookieHeader } : {}),
       },
       cache: 'no-store',
-      credentials: 'include',
     })
 
     if (!response.ok) {
