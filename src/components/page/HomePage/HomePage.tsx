@@ -7,7 +7,6 @@ import { Icon } from '@/components/ui'
 import { Header } from '@/components/features/navigation/Header/Header'
 import { ExpenseList } from '@/components/features/expenses/ExpenseList/ExpenseList'
 import { ExpenseListSkeleton } from '@/components/features/expenses/ExpenseList/ExpenseListSkeleton'
-import { ExpenseModalTrigger } from '@/components/features/expenses/ExpenseModal/ExpenseModalTrigger'
 import { ExpenseWithRelations } from '@/types/expenses'
 
 interface HomePageProps {
@@ -40,14 +39,10 @@ export function HomePage({ initialExpenses }: HomePageProps) {
       </Flex>
 
       {/* Botão Nova Despesa */}
-      <ExpenseModalTrigger />
+      {/* <ExpenseModalTrigger /> */}
 
       {/* Lista de Despesas */}
       <Flex direction="column" gap={4}>
-        <Heading size="sm" color="onSurface">
-          Suas Despesas
-        </Heading>
-
         <Suspense fallback={<ExpenseListSkeleton />}>
           <ExpenseList initialExpenses={initialExpenses} />
         </Suspense>

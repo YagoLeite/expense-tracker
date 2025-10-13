@@ -2,23 +2,20 @@
 
 // 💼 Expense List Component
 
-import { Flex, Spinner, Text } from '@chakra-ui/react'
-import { useGetExpenses } from '@/query/getExpenses/useGetExpenses'
+import { Flex, Heading, Spinner, Text } from '@chakra-ui/react'
 import { ExpenseWithRelations } from '@/types/expenses'
 import { ExpenseCard } from '@/components/features/expenses/ExpenseCard'
+import useExpenseList from './useExpenseList'
+import { ExpenseModal } from '../ExpenseModal/ExpenseModal'
 
 interface ExpenseListProps {
   initialExpenses: ExpenseWithRelations[]
 }
 
 export function ExpenseList({ initialExpenses }: ExpenseListProps) {
-  const {
-    data: expenses,
-    isLoading,
-    isError,
-  } = useGetExpenses({
-    initialData: initialExpenses,
-  })
+  const { expenses, isLoading, isError, handleOpen, modalRef } = useExpenseList(
+    { initialExpenses }
+  )
 
   if (isLoading) {
     return (
@@ -66,10 +63,32 @@ export function ExpenseList({ initialExpenses }: ExpenseListProps) {
   }
 
   return (
-    <Flex direction="column" gap={3}>
-      {expenses.map(expense => (
-        <ExpenseCard key={expense.id} expense={expense} />
-      ))}
-    </Flex>
+    <>
+      <Flex direction="column" gap={3} w="full">
+        <Flex w="full" align="center" justify="space-between">
+          <Heading size="sm" color="onSurface">
+            Suas Despesas
+          </Heading>
+          <Text
+            textDecoration="underline"
+            color="primary"
+            fontSize="sm"
+            onClick={() => handleOpen({ data: null })}
+          >
+            Adicionar nova despesa
+          </Text>
+        </Flex>
+        <Flex direction="column" gap={3}>
+          {expenses.map(expense => (
+            <ExpenseCard
+              key={expense.id}
+              expense={expense}
+              onEdit={() => handleOpen({ data: expense })}
+            />
+          ))}
+        </Flex>
+      </Flex>
+      <ExpenseModal ref={modalRef} />
+    </>
   )
 }
