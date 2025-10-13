@@ -1,10 +1,10 @@
 // 👤 API: Buscar Dados do Usuário Logado
 // GET /api/auth/user
 
-import { NextRequest, NextResponse } from 'next/server'
-import { validateAuth } from '@/lib/api-auth-helper'
+import { NextResponse } from 'next/server'
+import { attachAuthCookies, validateAuth } from '@/lib/api-auth-helper'
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Valida autenticação
     const auth = await validateAuth()
@@ -26,16 +26,21 @@ export async function GET(request: NextRequest) {
     }
 
     // Retornar dados do usuário
-    return NextResponse.json(
-      {
-        user: {
-          id: auth.user.id,
-          email: auth.user.email,
+    const response = attachAuthCookies(
+      NextResponse.json(
+        {
+          user: {
+            id: auth.user.id,
+            email: auth.user.email,
+          },
+          profile: profileData,
         },
-        profile: profileData,
-      },
-      { status: 200 }
+        { status: 200 }
+      ),
+      auth.refreshedSession
     )
+
+    return response
   } catch (error) {
     console.error('Erro ao verificar usuário:', error)
     return NextResponse.json(

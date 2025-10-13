@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { validateAuth } from '@/lib/api-auth-helper'
+import { attachAuthCookies, validateAuth } from '@/lib/api-auth-helper'
 import { CreateExpenseInput } from '@/types/database'
 
 export async function GET(request: NextRequest) {
@@ -36,7 +36,10 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    return NextResponse.json({ expenses: expensesData }, { status: 200 })
+    return attachAuthCookies(
+      NextResponse.json({ expenses: expensesData }, { status: 200 }),
+      auth.refreshedSession
+    )
   } catch {
     return NextResponse.json(
       { error: 'Error ao buscar despesas' },
@@ -104,9 +107,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    return NextResponse.json(
-      { message: 'Despesa criada com sucesso', expense: expenseData },
-      { status: 201 }
+    return attachAuthCookies(
+      NextResponse.json(
+        { message: 'Despesa criada com sucesso', expense: expenseData },
+        { status: 201 }
+      ),
+      auth.refreshedSession
     )
   } catch {
     return NextResponse.json(

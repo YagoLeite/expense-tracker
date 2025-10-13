@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { validateAuth } from '@/lib/api-auth-helper'
+import { attachAuthCookies, validateAuth } from '@/lib/api-auth-helper'
 import { CreateCategoryInput } from '@/types/database'
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Valida autenticação
     const auth = await validateAuth()
@@ -35,7 +35,10 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    return NextResponse.json({ categories: categoriesData }, { status: 200 })
+    return attachAuthCookies(
+      NextResponse.json({ categories: categoriesData }, { status: 200 }),
+      auth.refreshedSession
+    )
   } catch (error) {
     console.error('Erro ao buscar categorias:', error)
     return NextResponse.json(
@@ -84,9 +87,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    return NextResponse.json(
-      { message: 'Categoria criada com sucesso', category: categoryData },
-      { status: 201 }
+    return attachAuthCookies(
+      NextResponse.json(
+        { message: 'Categoria criada com sucesso', category: categoryData },
+        { status: 201 }
+      ),
+      auth.refreshedSession
     )
   } catch (error) {
     console.error('Erro ao criar categoria:', error)

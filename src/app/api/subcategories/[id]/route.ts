@@ -2,7 +2,7 @@
 // DELETE - Deletar subcategoria
 
 import { NextRequest, NextResponse } from 'next/server'
-import { validateAuth } from '@/lib/api-auth-helper'
+import { attachAuthCookies, validateAuth } from '@/lib/api-auth-helper'
 
 // DELETE /api/subcategories/:id - Deletar subcategoria
 export async function DELETE(
@@ -32,9 +32,12 @@ export async function DELETE(
       )
     }
 
-    return NextResponse.json(
-      { message: 'Subcategoria deletada com sucesso' },
-      { status: 200 }
+    return attachAuthCookies(
+      NextResponse.json(
+        { message: 'Subcategoria deletada com sucesso' },
+        { status: 200 }
+      ),
+      auth.refreshedSession
     )
   } catch (error) {
     console.error('Erro ao deletar subcategoria:', error)
@@ -95,9 +98,12 @@ export async function PUT(
       )
     }
 
-    return NextResponse.json(
-      { message: 'Subcategoria atualizada com sucesso' },
-      { status: 200 }
+    return attachAuthCookies(
+      NextResponse.json(
+        { message: 'Subcategoria atualizada com sucesso' },
+        { status: 200 }
+      ),
+      auth.refreshedSession
     )
   } catch (error) {
     console.error('Erro ao atualizar subcategoria:', error)
