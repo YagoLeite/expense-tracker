@@ -33,6 +33,7 @@ import { ExpenseModalRef, useExpenseModal } from './useExpenseModal'
 import { Controller, SubmitHandler, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
+import { useCreateExpense } from '@/query/createExpense/useCreateExpense'
 
 interface ExpenseModalProps {}
 
@@ -70,12 +71,17 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
     const autocompleteRef = useRef<AutocompleteInputHandles>(null)
     const selectedSuggestionRef = useRef<AutocompleteSuggestion | null>(null)
 
+    const createExpenseMutation = useCreateExpense({
+      onSuccess: () => {
+        handleClose()
+      },
+    })
+
     const {
       control,
       handleSubmit,
       reset,
       formState: { errors },
-      watch,
     } = useForm<ExpenseFormValues>({
       resolver: yupResolver(schema) as any,
       defaultValues: {
@@ -110,10 +116,11 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
     const handleFormSubmit: SubmitHandler<ExpenseFormValues> = values => {
       const selectedSuggestion = selectedSuggestionRef.current
       const trimmedNotes = values.notes?.trim()
+      const trimmedDescription = values.description.trim()
 
       const payload = {
-        description: values.description.trim(),
-        amount: values.amount,
+        description: trimmedDescription,
+        amount: Number(values.amount),
         date: values.date,
         notes: trimmedNotes || null,
         subcategoryId: selectedSuggestion?.id ?? null,
@@ -121,12 +128,12 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
         customSubcategory:
           selectedSuggestion && selectedSuggestion.id
             ? null
-            : values.description.trim(),
+            : trimmedDescription,
       }
 
       console.log('Expense payload', payload)
 
-      handleClose()
+      createExpenseMutation.mutate(payload)
     }
 
     useEffect(() => {
@@ -227,10 +234,19 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
               </Flex>
             </ModalBody>
             <ModalFooter gap={3}>
-              <Button variant="ghost" onClick={handleClose} type="button">
+              <Button
+                variant="ghost"
+                onClick={handleClose}
+                type="button"
+                isDisabled={createExpenseMutation.isPending}
+              >
                 Cancelar
               </Button>
-              <Button variant="primary" type="submit">
+              <Button
+                variant="primary"
+                type="submit"
+                isLoading={createExpenseMutation.isPending}
+              >
                 Salvar
               </Button>
             </ModalFooter>

@@ -69,16 +69,16 @@ export interface UpdateSubcategoryInput {
 // EXPENSE
 // ============================================
 export interface Expense {
-  id: string // UUID
+  id: string
   user_id: string
-  category_id?: string | null
-  subcategory_id?: string | null
-  subcategory_custom?: string | null
+  description: string
   amount: number
-  description?: string | null
-  date: string // ISO date (YYYY-MM-DD)
+  date: string
+  category_id: string | null
+  subcategory_id: string | null
+  subcategory_custom: string | null
+  notes: string | null
   created_at: string
-  updated_at: string
 }
 
 export interface CreateExpenseInput {
