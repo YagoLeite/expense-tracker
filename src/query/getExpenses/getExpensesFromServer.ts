@@ -1,90 +1,48 @@
 // 📋 Get Expenses From Server
 // SSR: busca diretamente no Supabase usando o token do cookie
 
-import { createAuthenticatedClient } from '@/lib/supabase-auth'
-import { getTokenFromCookies } from '@/lib/server-auth-helper'
+import { cookies, headers } from 'next/headers'
 import { ExpenseWithRelations } from '@/types/expenses'
-
-type ExpenseRow = {
-  id: string
-  description: string | null
-  amount: number
-  date: string
-  notes: string | null
-  subcategory_id: string | null
-  subcategory_custom: string | null
-  category_id: string | null
-  created_at: string
-  categories: {
-    id: string
-    name: string
-    icon: string | null
-    color: string | null
-  } | null
-  subcategories: {
-    id: string
-    name: string
-    category_id: string
-  } | null
-}
 
 export async function getExpensesFromServer(): Promise<ExpenseWithRelations[]> {
   try {
-    const token = await getTokenFromCookies()
+    const cookieStore = await cookies()
+    const cookieHeader = cookieStore
+      .getAll()
+      .map(({ name, value }) => `${name}=${value}`)
+      .join('; ')
 
-    if (!token) {
+    const baseFromEnv = process.env.NEXT_PUBLIC_APP_URL
+    const headersList = await headers()
+    const host = headersList.get('host') ?? 'localhost:3000'
+    const protocol = baseFromEnv?.startsWith('https')
+      ? 'https'
+      : process.env.NODE_ENV === 'production'
+      ? 'https'
+      : 'http'
+
+    const baseUrl = baseFromEnv ?? `${protocol}://${host}`
+    const requestUrl = new URL('/api/expenses', baseUrl).toString()
+
+    const response = await fetch(requestUrl, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+      },
+      cache: 'no-store',
+    })
+
+    if (!response.ok) {
+      if (response.status !== 401) {
+        console.error('[SSR] Erro ao buscar despesas:', await response.text())
+      }
       return []
     }
 
-    const supabase = createAuthenticatedClient(token)
+    const data = (await response.json()) as { expenses: ExpenseWithRelations[] }
 
-    const { data, error } = await supabase
-      .from('expenses')
-      .select(
-        `
-          id,
-          description,
-          amount,
-          date,
-          notes,
-          subcategory_id,
-          subcategory_custom,
-          category_id,
-          created_at,
-          categories:categories (
-            id,
-            name,
-            icon,
-            color
-          ),
-          subcategories:subcategories (
-            id,
-            name,
-            category_id
-          )
-        `
-      )
-      .order('date', { ascending: false })
-      .returns<ExpenseRow[]>()
-
-    if (error) {
-      console.error('[SSR] Erro ao buscar despesas:', error)
-      return []
-    }
-
-    return (data ?? []).map(expense => ({
-      id: expense.id,
-      category_id: expense.category_id,
-      subcategory_id: expense.subcategory_id,
-      subcategory_custom: expense.subcategory_custom,
-      amount: expense.amount,
-      description: expense.description,
-      date: expense.date,
-      created_at: expense.created_at,
-      notes: expense.notes,
-      subcategories: expense.subcategories,
-      categories: expense.categories,
-    }))
+    return data.expenses ?? []
   } catch (error) {
     console.error('[SSR] Erro inesperado ao buscar despesas:', error)
     return []

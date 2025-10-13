@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { validateAuth } from '@/lib/api-auth-helper'
+import { attachAuthCookies, validateAuth } from '@/lib/api-auth-helper'
 
 const DEFAULT_LIMIT = 10
 const MAX_LIMIT = 25
@@ -81,9 +81,12 @@ export async function GET(request: NextRequest) {
       return a.name.localeCompare(b.name)
     })
 
-    return NextResponse.json(
-      { suggestions: sorted.slice(0, limit) },
-      { status: 200 }
+    return attachAuthCookies(
+      NextResponse.json(
+        { suggestions: sorted.slice(0, limit) },
+        { status: 200 }
+      ),
+      auth.refreshedSession
     )
   } catch (error) {
     console.error(

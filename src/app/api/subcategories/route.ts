@@ -1,10 +1,10 @@
 // 🌐 API Route: /api/subcategories
 // POST - Criar subcategoria
 
-import { NextRequest, NextResponse } from 'next/server'
-import { validateAuth } from '@/lib/api-auth-helper'
+import { NextResponse } from 'next/server'
+import { attachAuthCookies, validateAuth } from '@/lib/api-auth-helper'
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     // Valida autenticação (tudo em uma linha!)
     const auth = await validateAuth()
@@ -48,12 +48,15 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    return NextResponse.json(
-      {
-        message: 'Subcategoria criada com sucesso',
-        subcategory: subcategoryData,
-      },
-      { status: 201 }
+    return attachAuthCookies(
+      NextResponse.json(
+        {
+          message: 'Subcategoria criada com sucesso',
+          subcategory: subcategoryData,
+        },
+        { status: 201 }
+      ),
+      auth.refreshedSession
     )
   } catch (error) {
     console.error('Erro ao criar subcategoria:', error)

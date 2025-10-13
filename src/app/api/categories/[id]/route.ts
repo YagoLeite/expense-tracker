@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { validateAuth } from '@/lib/api-auth-helper'
+import { attachAuthCookies, validateAuth } from '@/lib/api-auth-helper'
 
 // PUT /api/categories/:id - Atualizar categoria
 export async function PUT(
@@ -54,9 +54,12 @@ export async function PUT(
       )
     }
 
-    return NextResponse.json(
-      { message: 'Categoria atualizada com sucesso', category: categoryData },
-      { status: 200 }
+    return attachAuthCookies(
+      NextResponse.json(
+        { message: 'Categoria atualizada com sucesso', category: categoryData },
+        { status: 200 }
+      ),
+      auth.refreshedSession
     )
   } catch (error) {
     console.error('Erro ao atualizar categoria:', error)
@@ -112,9 +115,12 @@ export async function DELETE(
       )
     }
 
-    return NextResponse.json(
-      { message: 'Categoria deletada com sucesso' },
-      { status: 200 }
+    return attachAuthCookies(
+      NextResponse.json(
+        { message: 'Categoria deletada com sucesso' },
+        { status: 200 }
+      ),
+      auth.refreshedSession
     )
   } catch (error) {
     console.error('Erro ao deletar categoria:', error)
