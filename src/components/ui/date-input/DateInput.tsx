@@ -75,7 +75,7 @@ export const DateInput = forwardRef<DateInputHandles, DateInputProps>(
     return (
       <FormControl isInvalid={!!error} isDisabled={isDisabled}>
         {label && (
-          <FormLabel color="onSurface" fontSize="sm" fontWeight="medium">
+          <FormLabel color="onSurface" fontSize="sm" fontWeight="medium" mb="1">
             {label}
           </FormLabel>
         )}

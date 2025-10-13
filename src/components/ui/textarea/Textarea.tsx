@@ -6,6 +6,7 @@ import {
   Textarea as ChakraTextarea,
   TextareaProps as ChakraTextareaProps,
   Text,
+  Box,
 } from '@chakra-ui/react'
 import { forwardRef } from 'react'
 import { FieldError } from 'react-hook-form'
@@ -23,31 +24,30 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
     return (
       <FormControl isInvalid={hasError}>
-        {/* Label */}
         {label && (
           <FormLabel
+            color="onSurface"
             fontSize="sm"
             fontWeight="medium"
-            color="onSurface"
-            mb={1.5}
+            mb="4px"
           >
             {label}
           </FormLabel>
         )}
 
-        {/* Textarea */}
         <ChakraTextarea
           ref={ref}
           fontSize="sm"
-          minHeight="100px"
-          bg="surfaceContainerLow"
+          minHeight="120px"
+          resize="vertical"
+          bg="surfaceContainerHighest"
           color="onSurface"
-          borderWidth="2px"
+          borderWidth="1px"
           borderColor={hasError ? 'error' : 'outline'}
           borderRadius="xl"
           outline="none"
           _hover={{
-            borderColor: hasError ? 'error' : 'onSurface/30',
+            borderColor: hasError ? 'error' : 'primary',
           }}
           _focus={{
             borderColor: hasError ? 'error' : 'primary',
@@ -58,13 +58,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             color: 'onSurfaceVariant',
             fontSize: 'sm',
           }}
-          transition="all 0.2s"
           {...props}
         />
 
-        {/* Espaço reservado para erro/helper */}
-        <div style={{ height: '24px', paddingTop: '4px' }}>
-          {/* Mensagem de Erro (animada) */}
+        <Box height="24px" pt="4px">
           {hasError && (
             <MotionBox
               initial={{ opacity: 0 }}
@@ -77,14 +74,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               </Text>
             </MotionBox>
           )}
-
-          {/* Helper Text */}
           {!hasError && helperText && (
             <Text fontSize="xs" color="onSurfaceVariant">
               {helperText}
             </Text>
           )}
-        </div>
+        </Box>
       </FormControl>
     )
   }

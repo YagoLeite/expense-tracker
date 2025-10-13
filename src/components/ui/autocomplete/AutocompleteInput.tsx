@@ -27,6 +27,7 @@ export interface AutocompleteSuggestion {
   label: string
   description?: string
   metadata?: string
+  categoryId?: string | null
 }
 
 export interface AutocompleteInputHandles {
@@ -158,7 +159,7 @@ export const AutocompleteInput = forwardRef<
   return (
     <FormControl position="relative" isInvalid={!!errorMessage}>
       {label && (
-        <FormLabel color="onSurface" fontSize="sm" fontWeight="medium">
+        <FormLabel color="onSurface" fontSize="sm" fontWeight="medium" mb="1">
           {label}
         </FormLabel>
       )}

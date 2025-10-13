@@ -26,19 +26,15 @@ import {
   CurrencyInput,
   DateInput,
   Button,
+  AutocompleteSuggestion,
+  Textarea,
 } from '@/components/ui'
 import { ExpenseModalRef, useExpenseModal } from './useExpenseModal'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, SubmitHandler, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 
 interface ExpenseModalProps {}
-
-interface ExpenseFormValues {
-  description: string
-  amount: string
-  date: string
-}
 
 const schema = yup.object({
   description: yup
@@ -48,10 +44,17 @@ const schema = yup.object({
     .required('Despesa é obrigatória'),
   amount: yup
     .string()
-    .matches(/^[0-9]+$/, 'Informe um valor válido')
-    .required('Valor é obrigatório'),
+    .required('Valor é obrigatório')
+    .test('valid-amount', 'Informe um valor válido', value => {
+      if (!value) return false
+      const parsed = Number(value)
+      return Number.isFinite(parsed) && parsed > 0
+    }),
   date: yup.string().required('Data é obrigatória'),
+  notes: yup.string().trim().max(500, 'Máximo de 500 caracteres').optional(),
 })
+
+type ExpenseFormValues = yup.InferType<typeof schema>
 
 export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
   function ExpenseModalComponent(_props, ref) {
@@ -65,6 +68,7 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
     } = useExpenseModal()
 
     const autocompleteRef = useRef<AutocompleteInputHandles>(null)
+    const selectedSuggestionRef = useRef<AutocompleteSuggestion | null>(null)
 
     const {
       control,
@@ -73,11 +77,12 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
       formState: { errors },
       watch,
     } = useForm<ExpenseFormValues>({
-      resolver: yupResolver(schema),
+      resolver: yupResolver(schema) as any,
       defaultValues: {
         description: '',
         amount: '',
         date: '',
+        notes: '',
       },
     })
 
@@ -92,7 +97,8 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
     )
 
     function resetForm() {
-      reset({ description: '', amount: '', date: '' })
+      reset({ description: '', amount: '', date: '', notes: '' })
+      selectedSuggestionRef.current = null
     }
 
     function handleClose() {
@@ -101,12 +107,21 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
       autocompleteRef.current?.blur()
     }
 
-    function handleFormSubmit(values: ExpenseFormValues) {
+    const handleFormSubmit: SubmitHandler<ExpenseFormValues> = values => {
+      const selectedSuggestion = selectedSuggestionRef.current
+      const trimmedNotes = values.notes?.trim()
+
       const payload = {
         description: values.description.trim(),
         amount: values.amount,
         date: values.date,
-        subcategoryId: null,
+        notes: trimmedNotes || null,
+        subcategoryId: selectedSuggestion?.id ?? null,
+        categoryId: selectedSuggestion?.categoryId ?? null,
+        customSubcategory:
+          selectedSuggestion && selectedSuggestion.id
+            ? null
+            : values.description.trim(),
       }
 
       console.log('Expense payload', payload)
@@ -142,17 +157,22 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
                       onChange={value => {
                         field.onChange(value)
                         setSearchTerm(value)
+                        selectedSuggestionRef.current = null
                       }}
                       onFocusChange={focused => setIsInputFocused(focused)}
                       suggestions={suggestions.map(suggestion => ({
                         id: suggestion.id,
                         label: suggestion.name,
+                        categoryId: suggestion.category?.id ?? null,
                       }))}
                       onSelectSuggestion={suggestion => {
                         field.onChange(suggestion.label)
                         setSearchTerm(suggestion.label)
+                        selectedSuggestionRef.current = suggestion
                       }}
-                      selectedSuggestionId={null}
+                      selectedSuggestionId={
+                        selectedSuggestionRef.current?.id ?? null
+                      }
                       isLoading={suggestionsQuery.isLoading}
                       placeholder="Digite ou selecione uma despesa"
                       autoFocus
@@ -191,16 +211,19 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
                   />
                 </Flex>
 
-                {watch('description') && (
-                  <Flex direction="column" gap={1}>
-                    <Text fontSize="sm" color="onSurfaceVariant">
-                      Nova despesa:
-                    </Text>
-                    <Text fontSize="sm" color="onSurface" fontWeight="medium">
-                      {watch('description')}
-                    </Text>
-                  </Flex>
-                )}
+                <Controller
+                  name="notes"
+                  control={control}
+                  render={({ field }) => (
+                    <Textarea
+                      label="Descrição"
+                      value={field.value ?? ''}
+                      onChange={field.onChange}
+                      placeholder="Observações sobre a despesa"
+                      error={errors.notes}
+                    />
+                  )}
+                />
               </Flex>
             </ModalBody>
             <ModalFooter gap={3}>
