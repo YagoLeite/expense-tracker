@@ -28,3 +28,6 @@ export type {
 
 export { CurrencyInput } from './currency-input/CurrencyInput'
 export type { CurrencyInputHandles } from './currency-input/CurrencyInput'
+
+export { DateInput } from './date-input/DateInput'
+export type { DateInputHandles } from './date-input/DateInput'

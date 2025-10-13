@@ -26,6 +26,7 @@ export interface CurrencyInputProps {
   isDisabled?: boolean
   isRequired?: boolean
   helperText?: string
+  name?: string
 }
 
 export const CurrencyInput = forwardRef<
@@ -37,12 +38,13 @@ export const CurrencyInput = forwardRef<
       label,
       value,
       onChange,
+      helperText,
       error,
       placeholder = '0,00',
       prefix = 'R$',
       isDisabled = false,
       isRequired = false,
-      helperText,
+      name,
     },
     ref
   ) => {
@@ -69,7 +71,7 @@ export const CurrencyInput = forwardRef<
           return (
             <ChakraInput
               ref={forwardedRef}
-              height="48px"
+              height="40px"
               px={4}
               borderRadius="xl"
               bg="surfaceContainerHighest"
@@ -82,6 +84,12 @@ export const CurrencyInput = forwardRef<
                 borderColor: error ? 'error' : 'primary',
                 boxShadow: 'none',
               }}
+              _invalid={{
+                boxShadow: 'none',
+              }}
+              outline="none"
+              focusBorderColor="transparent"
+              errorBorderColor="transparent"
               _hover={{ borderColor: error ? 'error' : 'primary' }}
               borderColor={error ? 'error' : 'outline'}
               isDisabled={isDisabled}
@@ -93,11 +101,7 @@ export const CurrencyInput = forwardRef<
     }, [error, isDisabled])
 
     return (
-      <FormControl
-        isInvalid={!!error}
-        isDisabled={isDisabled}
-        isRequired={isRequired}
-      >
+      <FormControl isInvalid={!!error} isDisabled={isDisabled}>
         {label && (
           <FormLabel color="onSurface" fontSize="sm" fontWeight="medium">
             {label}
@@ -114,6 +118,7 @@ export const CurrencyInput = forwardRef<
           onValueChange={handleValueChange}
           getInputRef={(ref: HTMLInputElement | null) => setInputRef(ref)}
           inputMode="decimal"
+          name={name}
           prefix={prefix ? `${prefix} ` : undefined}
           placeholder={placeholder}
           customInput={FormattedInput as React.ComponentType<any>}

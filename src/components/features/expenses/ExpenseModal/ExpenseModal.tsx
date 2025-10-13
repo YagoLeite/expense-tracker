@@ -24,6 +24,7 @@ import {
   AutocompleteInput,
   AutocompleteInputHandles,
   CurrencyInput,
+  DateInput,
   Button,
 } from '@/components/ui'
 import { ExpenseModalRef, useExpenseModal } from './useExpenseModal'
@@ -36,6 +37,7 @@ interface ExpenseModalProps {}
 interface ExpenseFormValues {
   description: string
   amount: string
+  date: string
 }
 
 const schema = yup.object({
@@ -48,6 +50,7 @@ const schema = yup.object({
     .string()
     .matches(/^[0-9]+$/, 'Informe um valor válido')
     .required('Valor é obrigatório'),
+  date: yup.string().required('Data é obrigatória'),
 })
 
 export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
@@ -74,6 +77,7 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
       defaultValues: {
         description: '',
         amount: '',
+        date: '',
       },
     })
 
@@ -88,7 +92,7 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
     )
 
     function resetForm() {
-      reset({ description: '', amount: '' })
+      reset({ description: '', amount: '', date: '' })
     }
 
     function handleClose() {
@@ -101,6 +105,7 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
       const payload = {
         description: values.description.trim(),
         amount: values.amount,
+        date: values.date,
         subcategoryId: null,
       }
 
@@ -157,20 +162,34 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
                   )}
                 />
 
-                <Controller
-                  name="amount"
-                  control={control}
-                  render={({ field }) => (
-                    <CurrencyInput
-                      label="Valor"
-                      value={field.value ?? ''}
-                      onChange={field.onChange}
-                      placeholder="0,00"
-                      isRequired
-                      error={errors.amount?.message}
-                    />
-                  )}
-                />
+                <Flex gap={4}>
+                  <Controller
+                    name="amount"
+                    control={control}
+                    render={({ field }) => (
+                      <CurrencyInput
+                        label="Valor"
+                        value={field.value ?? ''}
+                        onChange={field.onChange}
+                        placeholder="0,00"
+                        error={errors.amount?.message}
+                      />
+                    )}
+                  />
+
+                  <Controller
+                    name="date"
+                    control={control}
+                    render={({ field }) => (
+                      <DateInput
+                        label="Data"
+                        value={field.value ?? ''}
+                        onChange={field.onChange}
+                        error={errors.date?.message}
+                      />
+                    )}
+                  />
+                </Flex>
 
                 {watch('description') && (
                   <Flex direction="column" gap={1}>

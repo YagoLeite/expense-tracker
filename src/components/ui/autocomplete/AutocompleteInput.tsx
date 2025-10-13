@@ -177,12 +177,19 @@ export const AutocompleteInput = forwardRef<
             autoComplete="off"
             bg="surfaceContainerHighest"
             color="onSurface"
-            borderColor="outline"
+            borderColor={errorMessage ? 'error' : 'outline'}
             borderRadius="xl"
             borderBottomLeftRadius={isDropdownVisible ? '0' : 'xl'}
             borderBottomRightRadius={isDropdownVisible ? '0' : 'xl'}
             _hover={{ borderColor: 'primary' }}
             _focus={{ borderColor: 'primary', boxShadow: 'none' }}
+            _invalid={{
+              borderColor: 'error',
+              boxShadow: 'none',
+            }}
+            outline="none"
+            focusBorderColor="transparent"
+            errorBorderColor="transparent"
             {...inputProps}
           />
 
