@@ -25,3 +25,6 @@ export type {
   AutocompleteInputHandles,
   AutocompleteSuggestion,
 } from './autocomplete/AutocompleteInput'
+
+export { CurrencyInput } from './currency-input/CurrencyInput'
+export type { CurrencyInputHandles } from './currency-input/CurrencyInput'

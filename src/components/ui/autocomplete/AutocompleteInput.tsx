@@ -37,6 +37,7 @@ export interface AutocompleteInputHandles {
 interface AutocompleteInputProps
   extends Omit<InputProps, 'onChange' | 'value' | 'defaultValue'> {
   label?: string
+  name?: string
   value: string
   onChange: (value: string) => void
   onFocusChange?: (isFocused: boolean) => void
@@ -45,6 +46,7 @@ interface AutocompleteInputProps
   selectedSuggestionId?: string | null
   isLoading?: boolean
   helperText?: string
+  errorMessage?: string
   emptyMessage?: string
   renderSuggestion?: (suggestion: AutocompleteSuggestion) => JSX.Element
 }
@@ -55,6 +57,7 @@ export const AutocompleteInput = forwardRef<
 >(function AutocompleteInput(
   {
     label,
+    name,
     value,
     onChange,
     onFocusChange,
@@ -63,6 +66,7 @@ export const AutocompleteInput = forwardRef<
     selectedSuggestionId = null,
     isLoading = false,
     helperText,
+    errorMessage,
     emptyMessage = 'Nenhuma opção disponível',
     renderSuggestion,
     placeholder,
@@ -154,114 +158,121 @@ export const AutocompleteInput = forwardRef<
   )
 
   return (
-    <FormControl position="relative">
+    <FormControl position="relative" isInvalid={!!errorMessage}>
       {label && (
         <FormLabel color="onSurface" fontSize="sm" fontWeight="medium">
           {label}
         </FormLabel>
       )}
 
-      <InputGroup>
-        <Input
-          ref={inputRef}
-          value={value}
-          placeholder={placeholder}
-          onChange={event => handleInputChange(event.target.value)}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
-          onKeyDown={handleKeyDown}
-          autoComplete="off"
-          bg="surfaceContainerHighest"
-          color="onSurface"
-          borderColor="outline"
-          borderRadius="xl"
-          borderBottomLeftRadius={isDropdownVisible ? '0' : 'xl'}
-          borderBottomRightRadius={isDropdownVisible ? '0' : 'xl'}
-          _hover={{ borderColor: 'primary' }}
-          _focus={{ borderColor: 'primary', boxShadow: 'none' }}
-          {...inputProps}
-        />
+      <Box position="relative">
+        <InputGroup>
+          <Input
+            ref={inputRef}
+            name={name}
+            value={value}
+            placeholder={placeholder}
+            onChange={event => handleInputChange(event.target.value)}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            onKeyDown={handleKeyDown}
+            autoComplete="off"
+            bg="surfaceContainerHighest"
+            color="onSurface"
+            borderColor="outline"
+            borderRadius="xl"
+            borderBottomLeftRadius={isDropdownVisible ? '0' : 'xl'}
+            borderBottomRightRadius={isDropdownVisible ? '0' : 'xl'}
+            _hover={{ borderColor: 'primary' }}
+            _focus={{ borderColor: 'primary', boxShadow: 'none' }}
+            {...inputProps}
+          />
 
-        <InputRightElement pointerEvents="none" height="full">
-          <Flex align="center" justify="center" height="full" pr={2}>
-            {isLoading ? (
-              <Spinner size="sm" color="primary" />
-            ) : (
-              <Icon
-                name="expand_more"
-                size={20}
-                color="onSurfaceVariant"
-                style={{
-                  transform: isDropdownVisible
-                    ? 'rotate(180deg)'
-                    : 'rotate(0deg)',
-                  transition: 'transform 0.2s ease',
-                }}
-              />
+          <InputRightElement pointerEvents="none" height="full">
+            <Flex align="center" justify="center" height="full" pr={2}>
+              {isLoading ? (
+                <Spinner size="sm" color="primary" />
+              ) : (
+                <Icon
+                  name="expand_more"
+                  size={20}
+                  color="onSurfaceVariant"
+                  style={{
+                    transform: isDropdownVisible
+                      ? 'rotate(180deg)'
+                      : 'rotate(0deg)',
+                    transition: 'transform 0.2s ease',
+                  }}
+                />
+              )}
+            </Flex>
+          </InputRightElement>
+        </InputGroup>
+
+        {isDropdownVisible && (
+          <Box
+            position="absolute"
+            top="100%"
+            left={0}
+            right={0}
+            bg="surfaceContainerHigh"
+            borderBottomLeftRadius="xl"
+            borderBottomRightRadius="xl"
+            borderTopLeftRadius="0"
+            borderTopRightRadius="0"
+            border="1px solid"
+            borderColor="outline"
+            boxShadow="lg"
+            overflow="hidden"
+            maxH="240px"
+            overflowY="auto"
+            zIndex={20}
+          >
+            {suggestions.length === 0 && !isLoading && (
+              <Flex align="center" justify="center" py={4} px={3}>
+                <Text fontSize="sm" color="onSurfaceVariant">
+                  {emptyMessage}
+                </Text>
+              </Flex>
             )}
-          </Flex>
-        </InputRightElement>
-      </InputGroup>
 
-      {/* {helperText && (
+            {suggestions.map(suggestion => {
+              const isSelected = suggestion.id === selectedSuggestionId
+
+              return (
+                <Flex
+                  key={suggestion.id}
+                  as="button"
+                  type="button"
+                  width="100%"
+                  textAlign="left"
+                  px={4}
+                  py={3}
+                  direction="column"
+                  bg={isSelected ? 'surfaceContainerHighest' : 'transparent'}
+                  _hover={{ bg: 'surfaceContainerHighest' }}
+                  onMouseDown={handleSuggestionMouseDown}
+                  onClick={() => handleSuggestionClick(suggestion)}
+                >
+                  {renderSuggestion
+                    ? renderSuggestion(suggestion)
+                    : renderDefaultSuggestion(suggestion)}
+                </Flex>
+              )
+            })}
+          </Box>
+        )}
+      </Box>
+
+      {errorMessage ? (
+        <Text fontSize="xs" color="error" mt={2}>
+          {errorMessage}
+        </Text>
+      ) : helperText ? (
         <Text fontSize="xs" color="onSurfaceVariant" mt={2}>
           {helperText}
         </Text>
-      )} */}
-
-      {isDropdownVisible && (
-        <Box
-          position="absolute"
-          top="100%"
-          left={0}
-          right={0}
-          bg="surfaceContainerHigh"
-          borderBottomLeftRadius="xl"
-          borderBottomRightRadius="xl"
-          borderTopLeftRadius="0"
-          borderTopRightRadius="0"
-          border="1px solid"
-          borderColor="outline"
-          boxShadow="lg"
-          overflow="hidden"
-          maxH="240px"
-          overflowY="auto"
-          zIndex={20}
-        >
-          {suggestions.length === 0 && !isLoading && (
-            <Flex align="center" justify="center" py={4} px={3}>
-              <Text fontSize="sm" color="onSurfaceVariant">
-                {emptyMessage}
-              </Text>
-            </Flex>
-          )}
-
-          {suggestions.map(suggestion => {
-            const isSelected = suggestion.id === selectedSuggestionId
-
-            return (
-              <Flex
-                key={suggestion.id}
-                as="button"
-                type="button"
-                width="100%"
-                textAlign="left"
-                px={4}
-                py={3}
-                direction="column"
-                bg={isSelected ? 'surfaceContainerHighest' : 'transparent'}
-                _hover={{ bg: 'surfaceContainerHighest' }}
-                onMouseDown={handleSuggestionMouseDown}
-                onClick={() => handleSuggestionClick(suggestion)}
-              >
-                {renderSuggestion
-                  ? renderSuggestion(suggestion)
-                  : renderDefaultSuggestion(suggestion)}
-              </Flex>
-            )
-          })}
-        </Box>
-      )}
+      ) : null}
     </FormControl>
   )
 })

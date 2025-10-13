@@ -8,7 +8,6 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
-  useState,
 } from 'react'
 import {
   Modal,
@@ -17,21 +16,42 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-  Button,
   Flex,
   Text,
 } from '@chakra-ui/react'
+
 import {
   AutocompleteInput,
   AutocompleteInputHandles,
-  AutocompleteSuggestion,
+  CurrencyInput,
+  Button,
 } from '@/components/ui'
 import { ExpenseModalRef, useExpenseModal } from './useExpenseModal'
+import { Controller, useForm } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import * as yup from 'yup'
 
 interface ExpenseModalProps {}
 
+interface ExpenseFormValues {
+  description: string
+  amount: string
+}
+
+const schema = yup.object({
+  description: yup
+    .string()
+    .trim()
+    .min(1, 'Informe a despesa')
+    .required('Despesa é obrigatória'),
+  amount: yup
+    .string()
+    .matches(/^[0-9]+$/, 'Informe um valor válido')
+    .required('Valor é obrigatório'),
+})
+
 export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
-  function ExpenseModalComponent(props, ref) {
+  function ExpenseModalComponent(_props, ref) {
     const {
       isOpen,
       onClose,
@@ -41,11 +61,21 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
       setIsInputFocused,
     } = useExpenseModal()
 
-    const [inputValue, setInputValue] = useState('')
-    const [selectedSuggestionId, setSelectedSuggestionId] = useState<
-      string | null
-    >(null)
     const autocompleteRef = useRef<AutocompleteInputHandles>(null)
+
+    const {
+      control,
+      handleSubmit,
+      reset,
+      formState: { errors },
+      watch,
+    } = useForm<ExpenseFormValues>({
+      resolver: yupResolver(schema),
+      defaultValues: {
+        description: '',
+        amount: '',
+      },
+    })
 
     useImperativeHandle(ref, () => ({
       open,
@@ -57,23 +87,26 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
       [suggestionsQuery.data]
     )
 
-    function handleInputChange(value: string) {
-      setInputValue(value)
-      setSelectedSuggestionId(null)
-      setSearchTerm(value)
-    }
-
-    function handleSuggestionSelect(suggestion: AutocompleteSuggestion) {
-      setSelectedSuggestionId(suggestion.id)
-      setInputValue(suggestion.label)
-      setSearchTerm(suggestion.label)
+    function resetForm() {
+      reset({ description: '', amount: '' })
     }
 
     function handleClose() {
       onClose()
-      setInputValue('')
-      setSelectedSuggestionId(null)
+      resetForm()
       autocompleteRef.current?.blur()
+    }
+
+    function handleFormSubmit(values: ExpenseFormValues) {
+      const payload = {
+        description: values.description.trim(),
+        amount: values.amount,
+        subcategoryId: null,
+      }
+
+      console.log('Expense payload', payload)
+
+      handleClose()
     }
 
     useEffect(() => {
@@ -89,45 +122,79 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
         <ModalOverlay bg="scrim" />
         <ModalContent bg="surfaceContainerHigh" mx={4}>
           <ModalHeader color="onSurface">Nova Despesa</ModalHeader>
-          <ModalBody>
-            <Flex direction="column" gap={4}>
-              <AutocompleteInput
-                ref={autocompleteRef}
-                label="Subcategoria"
-                value={inputValue}
-                onChange={handleInputChange}
-                onFocusChange={focused => setIsInputFocused(focused)}
-                suggestions={suggestions.map(suggestion => ({
-                  id: suggestion.id,
-                  label: suggestion.name,
-                }))}
-                onSelectSuggestion={handleSuggestionSelect}
-                selectedSuggestionId={selectedSuggestionId}
-                isLoading={suggestionsQuery.isLoading}
-                placeholder="Digite ou selecione uma subcategoria"
-                autoFocus
-                helperText="Você pode escolher uma subcategoria existente ou criar uma nova."
-                emptyMessage="Nenhuma sugestão encontrada"
-              />
+          <form onSubmit={handleSubmit(handleFormSubmit)}>
+            <ModalBody>
+              <Flex direction="column" gap={4}>
+                <Controller
+                  name="description"
+                  control={control}
+                  render={({ field }) => (
+                    <AutocompleteInput
+                      ref={autocompleteRef}
+                      label="Despesa"
+                      name={field.name}
+                      value={field.value ?? ''}
+                      onChange={value => {
+                        field.onChange(value)
+                        setSearchTerm(value)
+                      }}
+                      onFocusChange={focused => setIsInputFocused(focused)}
+                      suggestions={suggestions.map(suggestion => ({
+                        id: suggestion.id,
+                        label: suggestion.name,
+                      }))}
+                      onSelectSuggestion={suggestion => {
+                        field.onChange(suggestion.label)
+                        setSearchTerm(suggestion.label)
+                      }}
+                      selectedSuggestionId={null}
+                      isLoading={suggestionsQuery.isLoading}
+                      placeholder="Digite ou selecione uma despesa"
+                      autoFocus
+                      helperText="Você pode escolher uma despesa existente ou criar uma nova."
+                      emptyMessage="Nenhuma sugestão encontrada"
+                      errorMessage={errors.description?.message}
+                    />
+                  )}
+                />
 
-              {selectedSuggestionId === null && inputValue && (
-                <Flex direction="column" gap={1}>
-                  <Text fontSize="sm" color="onSurfaceVariant">
-                    Nova subcategoria:
-                  </Text>
-                  <Text fontSize="sm" color="onSurface" fontWeight="medium">
-                    {inputValue}
-                  </Text>
-                </Flex>
-              )}
-            </Flex>
-          </ModalBody>
-          <ModalFooter gap={3}>
-            <Button variant="ghost" onClick={handleClose}>
-              Cancelar
-            </Button>
-            <Button variant="primary">Salvar</Button>
-          </ModalFooter>
+                <Controller
+                  name="amount"
+                  control={control}
+                  render={({ field }) => (
+                    <CurrencyInput
+                      label="Valor"
+                      value={field.value ?? ''}
+                      onChange={field.onChange}
+                      placeholder="0,00"
+                      helperText="Informe o valor da despesa"
+                      isRequired
+                      error={errors.amount?.message}
+                    />
+                  )}
+                />
+
+                {watch('description') && (
+                  <Flex direction="column" gap={1}>
+                    <Text fontSize="sm" color="onSurfaceVariant">
+                      Nova despesa:
+                    </Text>
+                    <Text fontSize="sm" color="onSurface" fontWeight="medium">
+                      {watch('description')}
+                    </Text>
+                  </Flex>
+                )}
+              </Flex>
+            </ModalBody>
+            <ModalFooter gap={3}>
+              <Button variant="ghost" onClick={handleClose} type="button">
+                Cancelar
+              </Button>
+              <Button variant="primary" type="submit">
+                Salvar
+              </Button>
+            </ModalFooter>
+          </form>
         </ModalContent>
       </Modal>
     )
