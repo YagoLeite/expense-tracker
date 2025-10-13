@@ -20,7 +20,9 @@ export async function GET(request: NextRequest) {
         ),
         categories:categories (
           id,
-          name
+          name,
+          icon,
+          color
         )
       `
       )

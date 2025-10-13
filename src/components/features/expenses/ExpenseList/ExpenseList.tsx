@@ -5,6 +5,7 @@
 import { Flex, Spinner, Text } from '@chakra-ui/react'
 import { useGetExpenses } from '@/query/getExpenses/useGetExpenses'
 import { ExpenseWithRelations } from '@/types/expenses'
+import { ExpenseCard } from '@/components/features/expenses/ExpenseCard'
 
 interface ExpenseListProps {
   initialExpenses: ExpenseWithRelations[]
@@ -67,21 +68,7 @@ export function ExpenseList({ initialExpenses }: ExpenseListProps) {
   return (
     <Flex direction="column" gap={3}>
       {expenses.map(expense => (
-        <Flex
-          key={expense.id}
-          bg="surfaceContainer"
-          p={4}
-          borderRadius="xl"
-          direction="column"
-          gap={1}
-        >
-          <Text fontSize="sm" color="onSurface">
-            {expense.description || 'Despesa sem descrição'}
-          </Text>
-          <Text fontSize="xs" color="onSurfaceVariant">
-            {expense.date}
-          </Text>
-        </Flex>
+        <ExpenseCard key={expense.id} expense={expense} />
       ))}
     </Flex>
   )
