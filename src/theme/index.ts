@@ -5,8 +5,8 @@ import { semanticTokens } from './colors'
 
 // Configuração do color mode
 export const config: ThemeConfig = {
-  initialColorMode: 'light',
-  useSystemColorMode: true, // Detecta preferência do sistema
+  initialColorMode: 'dark',
+  useSystemColorMode: false, // Detecta preferência do sistema
 }
 
 // Cores base do Chakra (você pode customizar depois)
