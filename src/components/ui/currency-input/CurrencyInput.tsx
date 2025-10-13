@@ -19,7 +19,6 @@ export interface CurrencyInputProps {
   label?: string
   value: string
   onChange: (value: string) => void
-  helperText?: string
   error?: string
   placeholder?: string
   prefix?: string
@@ -36,7 +35,6 @@ export const CurrencyInput = forwardRef<
       label,
       value,
       onChange,
-      helperText,
       error,
       placeholder = '0,00',
       prefix = 'R$',
@@ -118,16 +116,10 @@ export const CurrencyInput = forwardRef<
           customInput={FormattedInput as React.ComponentType<any>}
         />
 
-        {error ? (
+        {error && (
           <Text mt={2} fontSize="xs" color="error">
             {error}
           </Text>
-        ) : (
-          helperText && (
-            <Text mt={2} fontSize="xs" color="onSurfaceVariant">
-              {helperText}
-            </Text>
-          )
         )}
       </FormControl>
     )

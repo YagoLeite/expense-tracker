@@ -151,7 +151,6 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
                       isLoading={suggestionsQuery.isLoading}
                       placeholder="Digite ou selecione uma despesa"
                       autoFocus
-                      helperText="Você pode escolher uma despesa existente ou criar uma nova."
                       emptyMessage="Nenhuma sugestão encontrada"
                       errorMessage={errors.description?.message}
                     />
@@ -167,7 +166,6 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
                       value={field.value ?? ''}
                       onChange={field.onChange}
                       placeholder="0,00"
-                      helperText="Informe o valor da despesa"
                       isRequired
                       error={errors.amount?.message}
                     />

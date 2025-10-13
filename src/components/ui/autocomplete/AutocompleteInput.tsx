@@ -45,7 +45,6 @@ interface AutocompleteInputProps
   onSelectSuggestion: (suggestion: AutocompleteSuggestion) => void
   selectedSuggestionId?: string | null
   isLoading?: boolean
-  helperText?: string
   errorMessage?: string
   emptyMessage?: string
   renderSuggestion?: (suggestion: AutocompleteSuggestion) => JSX.Element
@@ -65,7 +64,6 @@ export const AutocompleteInput = forwardRef<
     onSelectSuggestion,
     selectedSuggestionId = null,
     isLoading = false,
-    helperText,
     errorMessage,
     emptyMessage = 'Nenhuma opção disponível',
     renderSuggestion,
@@ -264,15 +262,11 @@ export const AutocompleteInput = forwardRef<
         )}
       </Box>
 
-      {errorMessage ? (
+      {errorMessage && (
         <Text fontSize="xs" color="error" mt={2}>
           {errorMessage}
         </Text>
-      ) : helperText ? (
-        <Text fontSize="xs" color="onSurfaceVariant" mt={2}>
-          {helperText}
-        </Text>
-      ) : null}
+      )}
     </FormControl>
   )
 })
