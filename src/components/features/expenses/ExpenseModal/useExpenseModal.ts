@@ -14,9 +14,10 @@ import {
   AutocompleteInputHandles,
   AutocompleteSuggestion,
 } from '@/components/ui/autocomplete/AutocompleteInput'
+import { ExpenseWithRelations } from '@/types/expenses'
 
 export interface ExpenseModalRef {
-  open: () => void
+  open: ({ data }: { data: ExpenseWithRelations | null }) => void
   close: () => void
 }
 
@@ -134,15 +135,30 @@ export function useExpenseModal() {
     }
   }, [isOpen])
 
-  const open = useCallback(() => {
+  const open = ({ data }: { data: ExpenseWithRelations | null }) => {
+    if (data) {
+      reset({
+        description: data?.subcategories?.name ?? '',
+        amount: data?.amount?.toString(),
+        date: data?.date,
+        notes: data?.description ?? '',
+      })
+      selectedSuggestionRef.current = {
+        id: data?.subcategories?.id ?? '',
+        categoryId: data?.categories?.id ?? '',
+        label: data?.subcategories?.name ?? '',
+      }
+    }
+    console.log('Expense data', data)
     openDisclosure()
-  }, [openDisclosure])
+  }
 
-  const onClose = useCallback(() => {
+  const onClose = () => {
     closeDisclosure()
     setSearchTerm('')
     setIsInputFocused(false)
-  }, [closeDisclosure])
+    resetForm()
+  }
 
   return {
     isOpen,

@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ExpenseWithRelations } from '@/types/expenses'
 import { ActionPopover } from '@/components/ui'
+import useExpenseCard from './useExpenseCard'
 
 interface ExpenseCardProps {
   expense: ExpenseWithRelations
@@ -14,45 +15,19 @@ interface ExpenseCardProps {
   onDelete?: () => void
 }
 
-function formatDate(date: string) {
-  try {
-    const parsed = new Date(date)
-    if (Number.isNaN(parsed.getTime())) return date
-    return format(parsed, "dd 'de' MMM", { locale: ptBR })
-  } catch {
-    return date
-  }
-}
-
-function getDisplayLabel(expense: ExpenseWithRelations) {
-  if (expense.subcategory_custom) {
-    return expense.subcategory_custom
-  }
-  if (expense.subcategories?.name) {
-    return expense.subcategories.name
-  }
-  return expense.description || 'Despesa'
-}
-
 export function ExpenseCard({
   expense,
   onEdit = () => {},
   onDelete = () => {},
 }: ExpenseCardProps) {
-  const label = getDisplayLabel(expense)
-  const formattedDate = formatDate(expense.date)
-  const amountValue = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(expense.amount || 0)
-
-  const categoryColor = useMemo(
-    () => expense.categories?.color || '#52489C',
-    [expense.categories?.color]
-  )
-  const categoryIcon = expense.categories?.icon || 'category'
-  const categoryName = expense.categories?.name || 'Categoria'
-
+  const {
+    label,
+    formattedDate,
+    amountValue,
+    categoryColor,
+    categoryIcon,
+    categoryName,
+  } = useExpenseCard({ expense })
   return (
     <Flex
       direction="column"

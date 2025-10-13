@@ -40,14 +40,10 @@ export function HomePage({ initialExpenses }: HomePageProps) {
       </Flex>
 
       {/* Botão Nova Despesa */}
-      <ExpenseModalTrigger />
+      {/* <ExpenseModalTrigger /> */}
 
       {/* Lista de Despesas */}
       <Flex direction="column" gap={4}>
-        <Heading size="sm" color="onSurface">
-          Suas Despesas
-        </Heading>
-
         <Suspense fallback={<ExpenseListSkeleton />}>
           <ExpenseList initialExpenses={initialExpenses} />
         </Suspense>
