@@ -1,8 +1,7 @@
 // 📋 Get Categories From Server
 // Função para buscar categorias no servidor (SSR)
 
-import { createAuthenticatedClient } from '@/lib/supabase-auth'
-import { getTokenFromCookies } from '@/lib/server-auth-helper'
+import { cookies, headers } from 'next/headers'
 
 interface Subcategory {
   id: string
@@ -24,38 +23,43 @@ interface Category {
 
 export async function getCategoriesFromServer(): Promise<Category[]> {
   try {
-    // Pega token do cookie
-    const token = await getTokenFromCookies()
+    const cookieStore = await cookies()
+    const cookieHeader = cookieStore
+      .getAll()
+      .map(({ name, value }) => `${name}=${value}`)
+      .join('; ')
 
-    if (!token) {
+    const baseFromEnv = process.env.NEXT_PUBLIC_APP_URL
+    const headersList = await headers()
+    const host = headersList.get('host') ?? 'localhost:3000'
+    const protocol = baseFromEnv?.startsWith('https')
+      ? 'https'
+      : process.env.NODE_ENV === 'production'
+      ? 'https'
+      : 'http'
+
+    const baseUrl = baseFromEnv ?? `${protocol}://${host}`
+    const requestUrl = new URL('/api/categories', baseUrl).toString()
+
+    const response = await fetch(requestUrl, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+      },
+      cache: 'no-store',
+    })
+
+    if (!response.ok) {
+      if (response.status !== 401) {
+        console.error('[SSR] Erro ao buscar categorias:', await response.text())
+      }
       return []
     }
 
-    // Usa Supabase diretamente
-    const supabase = createAuthenticatedClient(token)
+    const data = (await response.json()) as { categories: Category[] }
 
-    const { data: categoriesData, error: categoriesError } = await supabase
-      .from('categories')
-      .select(
-        `
-        *,
-        subcategories (
-          id,
-          name,
-          category_id,
-          user_id,
-          created_at
-        )
-      `
-      )
-      .order('created_at', { ascending: false })
-
-    if (categoriesError) {
-      console.error('Erro ao buscar categorias:', categoriesError)
-      return []
-    }
-
-    return categoriesData || []
+    return data.categories ?? []
   } catch (error) {
     console.error('Erro ao buscar categorias do servidor:', error)
     return []
