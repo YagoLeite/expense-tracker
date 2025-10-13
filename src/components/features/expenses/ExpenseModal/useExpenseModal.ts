@@ -2,7 +2,7 @@
 
 // 💼 Expense Modal Logic
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useDisclosure } from '@chakra-ui/react'
 import { useSubcategorySuggestions } from '@/query/getSubcategorySuggestions/useSubcategorySuggestions'
 import { useDebounce } from '@/hooks/useDebounce'
@@ -15,13 +15,12 @@ import {
   AutocompleteSuggestion,
 } from '@/components/ui/autocomplete/AutocompleteInput'
 import { ExpenseWithRelations } from '@/types/expenses'
+import { useUpdateExpense } from '@/query/updateExpense/useUpdateExpense'
 
 export interface ExpenseModalRef {
   open: ({ data }: { data: ExpenseWithRelations | null }) => void
   close: () => void
 }
-
-interface ExpenseModalProps {}
 
 const schema = yup.object({
   description: yup
@@ -39,6 +38,7 @@ const schema = yup.object({
     }),
   date: yup.string().required('Data é obrigatória'),
   notes: yup.string().trim().max(500, 'Máximo de 500 caracteres').optional(),
+  id: yup.string().optional(),
 })
 
 type ExpenseFormValues = yup.InferType<typeof schema>
@@ -55,6 +55,12 @@ export function useExpenseModal() {
   const autocompleteRef = useRef<AutocompleteInputHandles>(null)
   const selectedSuggestionRef = useRef<AutocompleteSuggestion | null>(null)
 
+  const updateExpenseMutation = useUpdateExpense({
+    onSuccess: () => {
+      handleClose()
+    },
+  })
+
   const createExpenseMutation = useCreateExpense({
     onSuccess: () => {
       handleClose()
@@ -65,6 +71,7 @@ export function useExpenseModal() {
     control,
     handleSubmit,
     reset,
+    getValues,
     formState: { errors },
   } = useForm<ExpenseFormValues>({
     resolver: yupResolver(schema) as any,
@@ -73,6 +80,7 @@ export function useExpenseModal() {
       amount: '',
       date: '',
       notes: '',
+      id: '',
     },
   })
 
@@ -96,7 +104,7 @@ export function useExpenseModal() {
   )
 
   function resetForm() {
-    reset({ description: '', amount: '', date: '', notes: '' })
+    reset({ description: '', amount: '', date: '', notes: '', id: '' })
     selectedSuggestionRef.current = null
   }
 
@@ -112,7 +120,7 @@ export function useExpenseModal() {
     const trimmedDescription = values.description.trim()
 
     const payload = {
-      description: trimmedDescription,
+      description: trimmedNotes || '',
       amount: Number(values.amount),
       date: values.date,
       notes: trimmedNotes || null,
@@ -120,20 +128,15 @@ export function useExpenseModal() {
       categoryId: selectedSuggestion?.categoryId ?? null,
       customSubcategory:
         selectedSuggestion && selectedSuggestion.id ? null : trimmedDescription,
+      id: values.id ?? '',
     }
 
-    console.log('Expense payload', payload)
-
-    createExpenseMutation.mutate(payload)
+    if (values.id) {
+      updateExpenseMutation.mutate(payload)
+    } else {
+      createExpenseMutation.mutate(payload)
+    }
   }
-
-  useEffect(() => {
-    if (isOpen) {
-      requestAnimationFrame(() => {
-        autocompleteRef.current?.focus()
-      })
-    }
-  }, [isOpen])
 
   const open = ({ data }: { data: ExpenseWithRelations | null }) => {
     if (data) {
@@ -142,6 +145,7 @@ export function useExpenseModal() {
         amount: data?.amount?.toString(),
         date: data?.date,
         notes: data?.description ?? '',
+        id: data?.id ?? '',
       })
       selectedSuggestionRef.current = {
         id: data?.subcategories?.id ?? '',
@@ -149,7 +153,6 @@ export function useExpenseModal() {
         label: data?.subcategories?.name ?? '',
       }
     }
-    console.log('Expense data', data)
     openDisclosure()
   }
 
