@@ -262,11 +262,13 @@ export const AutocompleteInput = forwardRef<
         )}
       </Box>
 
-      {errorMessage && (
-        <Text fontSize="xs" color="error" mt={2}>
-          {errorMessage}
-        </Text>
-      )}
+      <Flex align="center" height="20px">
+        {errorMessage && (
+          <Text fontSize="xs" color="error">
+            {errorMessage}
+          </Text>
+        )}
+      </Flex>
     </FormControl>
   )
 })

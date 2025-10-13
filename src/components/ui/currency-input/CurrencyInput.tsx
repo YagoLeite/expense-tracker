@@ -8,6 +8,7 @@ import {
   Text,
   Input as ChakraInput,
   InputProps as ChakraInputProps,
+  Flex,
 } from '@chakra-ui/react'
 
 export interface CurrencyInputHandles {
@@ -24,6 +25,7 @@ export interface CurrencyInputProps {
   prefix?: string
   isDisabled?: boolean
   isRequired?: boolean
+  helperText?: string
 }
 
 export const CurrencyInput = forwardRef<
@@ -40,6 +42,7 @@ export const CurrencyInput = forwardRef<
       prefix = 'R$',
       isDisabled = false,
       isRequired = false,
+      helperText,
     },
     ref
   ) => {
@@ -116,11 +119,13 @@ export const CurrencyInput = forwardRef<
           customInput={FormattedInput as React.ComponentType<any>}
         />
 
-        {error && (
-          <Text mt={2} fontSize="xs" color="error">
-            {error}
-          </Text>
-        )}
+        <Flex align="center" height="20px">
+          {error && (
+            <Text mt={0} fontSize="xs" color="error">
+              {error}
+            </Text>
+          )}
+        </Flex>
       </FormControl>
     )
   }

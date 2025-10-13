@@ -124,7 +124,7 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
           <ModalHeader color="onSurface">Nova Despesa</ModalHeader>
           <form onSubmit={handleSubmit(handleFormSubmit)}>
             <ModalBody>
-              <Flex direction="column" gap={4}>
+              <Flex direction="column" gap={0}>
                 <Controller
                   name="description"
                   control={control}
