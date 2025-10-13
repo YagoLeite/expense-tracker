@@ -230,7 +230,7 @@ export const AutocompleteInput = forwardRef<
             borderColor="outline"
             boxShadow="lg"
             overflow="hidden"
-            maxH="240px"
+            maxH="135px"
             overflowY="auto"
             zIndex={20}
           >

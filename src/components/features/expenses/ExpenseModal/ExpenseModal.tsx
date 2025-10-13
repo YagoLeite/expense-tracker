@@ -88,7 +88,7 @@ export const ExpenseModal = forwardRef<ExpenseModalRef, ExpenseModalProps>(
                       }
                       isLoading={suggestionsQuery.isLoading}
                       placeholder="Digite ou selecione uma despesa"
-                      autoFocus
+                      // autoFocus
                       emptyMessage="Nenhuma sugestão encontrada"
                       errorMessage={errors.description?.message}
                     />
