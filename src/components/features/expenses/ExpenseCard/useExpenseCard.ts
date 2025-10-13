@@ -39,7 +39,7 @@ export default function useExpenseCard({ expense }: ExpenseCardProps) {
     [expense.categories?.color]
   )
   const categoryIcon = expense.categories?.icon || 'category'
-  const categoryName = expense.categories?.name || 'Categoria'
+  const categoryName = expense.categories?.name
   return {
     label,
     formattedDate,
