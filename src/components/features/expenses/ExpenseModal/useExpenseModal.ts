@@ -2,15 +2,45 @@
 
 // 💼 Expense Modal Logic
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDisclosure } from '@chakra-ui/react'
 import { useSubcategorySuggestions } from '@/query/getSubcategorySuggestions/useSubcategorySuggestions'
 import { useDebounce } from '@/hooks/useDebounce'
+import { yupResolver } from '@hookform/resolvers/yup'
+import * as yup from 'yup'
+import { SubmitHandler, useForm } from 'react-hook-form'
+import { useCreateExpense } from '@/query/createExpense/useCreateExpense'
+import {
+  AutocompleteInputHandles,
+  AutocompleteSuggestion,
+} from '@/components/ui/autocomplete/AutocompleteInput'
 
 export interface ExpenseModalRef {
   open: () => void
   close: () => void
 }
+
+interface ExpenseModalProps {}
+
+const schema = yup.object({
+  description: yup
+    .string()
+    .trim()
+    .min(1, 'Informe a despesa')
+    .required('Despesa é obrigatória'),
+  amount: yup
+    .string()
+    .required('Valor é obrigatório')
+    .test('valid-amount', 'Informe um valor válido', value => {
+      if (!value) return false
+      const parsed = Number(value)
+      return Number.isFinite(parsed) && parsed > 0
+    }),
+  date: yup.string().required('Data é obrigatória'),
+  notes: yup.string().trim().max(500, 'Máximo de 500 caracteres').optional(),
+})
+
+type ExpenseFormValues = yup.InferType<typeof schema>
 
 export function useExpenseModal() {
   const {
@@ -20,6 +50,30 @@ export function useExpenseModal() {
   } = useDisclosure()
   const [searchTerm, setSearchTerm] = useState('')
   const [isInputFocused, setIsInputFocused] = useState(false)
+
+  const autocompleteRef = useRef<AutocompleteInputHandles>(null)
+  const selectedSuggestionRef = useRef<AutocompleteSuggestion | null>(null)
+
+  const createExpenseMutation = useCreateExpense({
+    onSuccess: () => {
+      handleClose()
+    },
+  })
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ExpenseFormValues>({
+    resolver: yupResolver(schema) as any,
+    defaultValues: {
+      description: '',
+      amount: '',
+      date: '',
+      notes: '',
+    },
+  })
 
   const debouncedSearch = useDebounce(searchTerm, 300)
 
@@ -34,6 +88,51 @@ export function useExpenseModal() {
     enabled: suggestionsEnabled,
     limit: 10,
   })
+
+  const suggestions = useMemo(
+    () => suggestionsQuery.data ?? [],
+    [suggestionsQuery.data]
+  )
+
+  function resetForm() {
+    reset({ description: '', amount: '', date: '', notes: '' })
+    selectedSuggestionRef.current = null
+  }
+
+  function handleClose() {
+    onClose()
+    resetForm()
+    autocompleteRef.current?.blur()
+  }
+
+  const handleFormSubmit: SubmitHandler<ExpenseFormValues> = values => {
+    const selectedSuggestion = selectedSuggestionRef.current
+    const trimmedNotes = values.notes?.trim()
+    const trimmedDescription = values.description.trim()
+
+    const payload = {
+      description: trimmedDescription,
+      amount: Number(values.amount),
+      date: values.date,
+      notes: trimmedNotes || null,
+      subcategoryId: selectedSuggestion?.id ?? null,
+      categoryId: selectedSuggestion?.categoryId ?? null,
+      customSubcategory:
+        selectedSuggestion && selectedSuggestion.id ? null : trimmedDescription,
+    }
+
+    console.log('Expense payload', payload)
+
+    createExpenseMutation.mutate(payload)
+  }
+
+  useEffect(() => {
+    if (isOpen) {
+      requestAnimationFrame(() => {
+        autocompleteRef.current?.focus()
+      })
+    }
+  }, [isOpen])
 
   const open = useCallback(() => {
     openDisclosure()
@@ -54,5 +153,14 @@ export function useExpenseModal() {
     searchTerm,
     setIsInputFocused,
     isInputFocused,
+    handleClose,
+    handleSubmit,
+    control,
+    errors,
+    autocompleteRef,
+    selectedSuggestionRef,
+    createExpenseMutation,
+    handleFormSubmit,
+    suggestions,
   }
 }
