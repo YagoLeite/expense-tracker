@@ -1,5 +1,6 @@
 import { Badge, Box, Flex, Progress, Text } from '@chakra-ui/react'
 import { SummaryCategory } from '../../SummaryCardClient'
+import { AnimatedValue } from '@/components/animated/AnimatedValue'
 
 interface SummaryTopCategoryItemProps {
   index: number
@@ -31,7 +32,7 @@ export function SummaryTopCategoryItem({
       border={isFirst ? '1px solid rgba(76,175,80,0.45)' : 'none'}
       boxShadow={isFirst ? '0 8px 20px -12px rgba(76,175,80,0.7)' : 'none'}
     >
-      <Flex align="center" gap={3}>
+      <Flex align="center" gap={3} flex={1} minW={0}>
         <Box
           w={isFirst ? 10 : 9}
           h={isFirst ? 10 : 9}
@@ -51,7 +52,7 @@ export function SummaryTopCategoryItem({
         >
           <Text>{index + 1}</Text>
         </Box>
-        <Flex direction="column">
+        <Flex direction="column" minW={0} flex={1}>
           <Text
             fontSize="sm"
             fontWeight={isFirst ? 'semibold' : 'medium'}
@@ -59,12 +60,25 @@ export function SummaryTopCategoryItem({
             display="flex"
             alignItems="center"
             gap={2}
+            whiteSpace="nowrap"
+            overflow="hidden"
+            textOverflow="ellipsis"
           >
-            <span>{category.icon}</span>
-            {category.name}
+            <AnimatedValue valueKey={`${category.id}-icon`} mode="wait">
+              <span>{category.icon}</span>
+            </AnimatedValue>
+            <AnimatedValue valueKey={`${category.id}-name`} mode="wait">
+              <span>{category.name}</span>
+            </AnimatedValue>
           </Text>
           <Text fontSize="xs" color="rgba(255,255,255,0.6)">
-            {(progressValue || 0).toFixed(0)}% do total
+            <AnimatedValue
+              valueKey={`${category.id}-percentage-${progressValue.toFixed(0)}`}
+              mode="wait"
+            >
+              {(progressValue || 0).toFixed(0)}%
+            </AnimatedValue>{' '}
+            do total
           </Text>
           <Progress
             value={progressValue}
@@ -85,7 +99,7 @@ export function SummaryTopCategoryItem({
         </Flex>
       </Flex>
 
-      <Flex align="center" gap={2}>
+      <Flex align="center" gap={2} minW={0}>
         {isFirst && (
           <Badge
             colorScheme="green"
@@ -97,12 +111,23 @@ export function SummaryTopCategoryItem({
             Destaque
           </Badge>
         )}
-        <Text fontSize="sm" fontWeight="medium">
-          R${' '}
-          {category.amount.toLocaleString('pt-BR', {
-            minimumFractionDigits: 2,
-          })}
-        </Text>
+        <AnimatedValue
+          valueKey={`${category.id}-amount-${category.amount}`}
+          mode="wait"
+        >
+          <Text
+            fontSize="sm"
+            fontWeight="medium"
+            whiteSpace="nowrap"
+            minW="72px"
+            textAlign="right"
+          >
+            R${' '}
+            {category.amount.toLocaleString('pt-BR', {
+              minimumFractionDigits: 2,
+            })}
+          </Text>
+        </AnimatedValue>
       </Flex>
     </Flex>
   )

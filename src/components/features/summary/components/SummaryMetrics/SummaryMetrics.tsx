@@ -1,5 +1,6 @@
 import { Flex, Divider } from '@chakra-ui/react'
 import { SummaryMetric } from '../SummaryMetric'
+import { AnimatedValue } from '@/components/animated/AnimatedValue'
 
 interface SummaryMetricsProps {
   totalLabel: string
@@ -18,16 +19,26 @@ export function SummaryMetrics({
 }: SummaryMetricsProps) {
   return (
     <Flex direction="column" gap={4}>
-      <SummaryMetric label={totalLabel} value={totalValue} variant="primary" />
+      <SummaryMetric label={totalLabel} variant="primary">
+        <AnimatedValue valueKey={totalValue} mode="wait">
+          {totalValue}
+        </AnimatedValue>
+      </SummaryMetric>
 
       <Flex gap={4}>
         {secondaryMetrics.map(metric => (
           <SummaryMetric
             key={metric.label}
             label={metric.label}
-            value={metric.value}
             helper={metric.helper}
-          />
+          >
+            <AnimatedValue
+              valueKey={`${metric.label}-${metric.value}`}
+              mode="wait"
+            >
+              {metric.value}
+            </AnimatedValue>
+          </SummaryMetric>
         ))}
       </Flex>
 

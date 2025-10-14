@@ -22,7 +22,7 @@ export function SummaryTopCategories({
       <Flex direction="column" gap={2}>
         {categories.map((category, index) => (
           <SummaryTopCategoryItem
-            key={category.id}
+            key={`position-${index}`}
             index={index}
             category={category}
           />

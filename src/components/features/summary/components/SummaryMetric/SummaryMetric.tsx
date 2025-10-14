@@ -1,17 +1,18 @@
 import { Flex, Text } from '@chakra-ui/react'
+import { ReactNode } from 'react'
 
 interface SummaryMetricProps {
   label: string
-  value: string
   helper?: string
   variant?: 'primary' | 'default'
+  children: ReactNode
 }
 
 export function SummaryMetric({
   label,
-  value,
   helper,
   variant = 'default',
+  children,
 }: SummaryMetricProps) {
   const isPrimary = variant === 'primary'
 
@@ -21,7 +22,7 @@ export function SummaryMetric({
         {label}
       </Text>
       <Text fontSize={isPrimary ? '3xl' : 'xl'} fontWeight="semibold">
-        {value}
+        {children}
       </Text>
       {helper ? (
         <Text fontSize="xs" color="rgba(255,255,255,0.6)">
@@ -31,4 +32,3 @@ export function SummaryMetric({
     </Flex>
   )
 }
-
