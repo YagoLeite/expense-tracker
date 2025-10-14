@@ -1,13 +1,13 @@
 // 🏠 Home Page Component
 // Server Component - Estrutura da página inicial
 
-import { Flex, Heading, Text } from '@chakra-ui/react'
+import { Flex } from '@chakra-ui/react'
 import { Suspense } from 'react'
-import { Icon } from '@/components/ui'
 import { Header } from '@/components/features/navigation/Header/Header'
 import { ExpenseList } from '@/components/features/expenses/ExpenseList/ExpenseList'
 import { ExpenseListSkeleton } from '@/components/features/expenses/ExpenseList/ExpenseListSkeleton'
 import { ExpenseWithRelations } from '@/types/expenses'
+import { SummaryCard } from '@/components/features/summary/SummaryCard'
 
 interface HomePageProps {
   initialExpenses: ExpenseWithRelations[]
@@ -20,23 +20,7 @@ export function HomePage({ initialExpenses }: HomePageProps) {
       <Header />
 
       {/* Resumo do Mês - Placeholder */}
-      <Flex
-        bg="surfaceContainer"
-        p={5}
-        borderRadius="xl"
-        direction="column"
-        gap={3}
-      >
-        <Flex align="center" gap={2}>
-          <Icon name="account_balance_wallet" size={24} color="primary" />
-          <Heading size="sm" color="onSurface">
-            Resumo do Mês
-          </Heading>
-        </Flex>
-        <Text fontSize="sm" color="onSurfaceVariant">
-          (Em breve: total gasto, categorias, etc)
-        </Text>
-      </Flex>
+      <SummaryCard />
 
       {/* Botão Nova Despesa */}
       {/* <ExpenseModalTrigger /> */}
