@@ -38,10 +38,12 @@ export function SummaryCardClient({
   rangeOptions,
   initialSummary,
 }: SummaryCardClientProps) {
-  const { setSelectedRange, selectedRange, data } = useSummaryCardClient({
-    rangeOptions,
-    initialSummary,
-  })
+  console.log('tchau')
+  const { setSelectedRange, selectedRange, data, isLoading } =
+    useSummaryCardClient({
+      rangeOptions,
+      initialSummary,
+    })
 
   return (
     <Box
@@ -114,9 +116,13 @@ export function SummaryCardClient({
               helper: 'por despesa',
             },
           ]}
+          isLoading={isLoading}
         />
 
-        <SummaryTopCategories categories={data?.topCategories ?? []} />
+        <SummaryTopCategories
+          categories={data?.topCategories ?? []}
+          isLoading={isLoading}
+        />
       </Flex>
     </Box>
   )

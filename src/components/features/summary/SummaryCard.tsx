@@ -18,6 +18,7 @@ const RANGE_OPTIONS = [
 ]
 
 export async function SummaryCard() {
+  console.log('oi oi')
   const summary = await getSummaryFromServer({
     startDate: subDays(new Date(), 7).toISOString(),
     endDate: new Date().toISOString(),

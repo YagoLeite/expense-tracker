@@ -67,14 +67,14 @@ export function SummaryTopCategoryItem({
           >
             <AnimatedValue
               valueKey={`${category.id}-icon`}
-              mode="popLayout"
+              mode="wait"
               as="span"
             >
               <Icon name={category.icon} size={16} />
             </AnimatedValue>
             <AnimatedValue
               valueKey={`${category.id}-name`}
-              mode="popLayout"
+              mode="wait"
               as="span"
             >
               <span>{category.name}</span>
@@ -83,7 +83,7 @@ export function SummaryTopCategoryItem({
           <Text fontSize="xs" color="rgba(255,255,255,0.6)">
             <AnimatedValue
               valueKey={`${category.id}-percentage-${progressValue.toFixed(0)}`}
-              mode="popLayout"
+              mode="wait"
               as="span"
             >
               {(progressValue || 0).toFixed(0)}%
@@ -123,7 +123,7 @@ export function SummaryTopCategoryItem({
         )} */}
         <AnimatedValue
           valueKey={`${category.id}-amount-${category.amount}`}
-          mode="popLayout"
+          mode="wait"
           as="span"
         >
           <Text

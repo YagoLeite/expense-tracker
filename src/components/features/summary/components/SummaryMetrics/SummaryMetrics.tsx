@@ -1,6 +1,7 @@
 import { Flex, Divider } from '@chakra-ui/react'
 import { SummaryMetric } from '../SummaryMetric'
 import { AnimatedValue } from '@/components/animated/AnimatedValue'
+import { SummarySkeleton } from '../SummarySkeleton'
 
 interface SummaryMetricsProps {
   totalLabel: string
@@ -10,18 +11,24 @@ interface SummaryMetricsProps {
     value: string
     helper: string
   }>
+  isLoading?: boolean
 }
 
 export function SummaryMetrics({
   totalLabel,
   totalValue,
   secondaryMetrics,
+  isLoading = false,
 }: SummaryMetricsProps) {
   return (
     <Flex direction="column" gap={4}>
       <SummaryMetric label={totalLabel} variant="primary">
-        <AnimatedValue valueKey={totalValue} mode="popLayout" as="span">
-          {totalValue}
+        <AnimatedValue
+          valueKey={isLoading ? 'loading' : totalValue}
+          mode="wait"
+          as="span"
+        >
+          {isLoading ? <SummarySkeleton variant="primary" /> : totalValue}
         </AnimatedValue>
       </SummaryMetric>
 
@@ -33,11 +40,19 @@ export function SummaryMetrics({
             helper={metric.helper}
           >
             <AnimatedValue
-              valueKey={`${metric.label}-${metric.value}`}
-              mode="popLayout"
+              valueKey={
+                isLoading
+                  ? `loading-${metric.label}`
+                  : `${metric.label}-${metric.value}`
+              }
+              mode="wait"
               as="span"
             >
-              {metric.value}
+              {isLoading ? (
+                <SummarySkeleton variant="secondary" />
+              ) : (
+                metric.value
+              )}
             </AnimatedValue>
           </SummaryMetric>
         ))}

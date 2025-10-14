@@ -8,11 +8,10 @@ export function useGetSummary({
   endDate,
   initialData,
 }: GetSummaryParams = {}) {
-  console.log(startDate, endDate)
   return useQuery<SummaryDTO>({
     queryKey: ['summary', startDate, endDate],
     queryFn: () => getSummary({ startDate, endDate }),
     // staleTime: 1000 * 60, // 1 minute
-    initialData,
+    initialData, // Usar placeholderData para sempre fazer requisição
   })
 }

@@ -1,4 +1,4 @@
-import { Flex, Text } from '@chakra-ui/react'
+import { Box, Flex, Text } from '@chakra-ui/react'
 import { ReactNode } from 'react'
 
 interface SummaryMetricProps {
@@ -21,9 +21,9 @@ export function SummaryMetric({
       <Text fontSize="xs" color="rgba(255,255,255,0.6)">
         {label}
       </Text>
-      <Text fontSize={isPrimary ? '3xl' : 'xl'} fontWeight="semibold">
+      <Box fontSize={isPrimary ? '3xl' : 'xl'} fontWeight="semibold">
         {children}
-      </Text>
+      </Box>
       {helper ? (
         <Text fontSize="xs" color="rgba(255,255,255,0.6)">
           {helper}
