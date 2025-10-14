@@ -8,9 +8,9 @@ import { useDisclosure } from '@chakra-ui/react'
 export function useDeleteConfirmModal() {
   const { isOpen, onOpen, onClose: closeModal } = useDisclosure()
   const [itemName, setItemName] = useState('')
-  const [itemType, setItemType] = useState<'categoria' | 'subcategoria'>(
-    'categoria'
-  )
+  const [itemType, setItemType] = useState<
+    'categoria' | 'subcategoria' | 'despesa'
+  >('categoria')
   const [isDeleting, setIsDeleting] = useState(false)
   const onConfirmRef = useRef<(() => Promise<void> | void) | null>(null)
 
@@ -20,7 +20,7 @@ export function useDeleteConfirmModal() {
     onConfirm,
   }: {
     itemName: string
-    itemType: 'categoria' | 'subcategoria'
+    itemType: 'categoria' | 'subcategoria' | 'despesa'
     onConfirm: () => Promise<void> | void
   }) {
     setItemName(itemName)

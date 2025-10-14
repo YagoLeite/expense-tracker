@@ -18,6 +18,25 @@ export async function DELETE(
       return NextResponse.json({ error: auth.error }, { status: auth.status })
     }
 
+    const { error: updateExpensesError } = await auth.supabase
+      .from('expenses')
+      .update({
+        subcategory_id: null,
+        subcategory_custom: 'Categoria Removida',
+      })
+      .eq('subcategory_id', id)
+
+    if (updateExpensesError) {
+      console.error(
+        'Erro ao atualizar despesas após remover subcategoria:',
+        updateExpensesError
+      )
+      return NextResponse.json(
+        { error: 'Erro ao atualizar despesas após remover subcategoria' },
+        { status: 500 }
+      )
+    }
+
     // DELETE com RLS (auth.uid() filtra automaticamente)
     const { error: deleteError } = await auth.supabase
       .from('subcategories')

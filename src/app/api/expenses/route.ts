@@ -173,3 +173,48 @@ export async function POST(request: NextRequest) {
     )
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const auth = await validateAuth()
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
+    }
+
+    const expenseId = request.nextUrl.searchParams.get('id')
+
+    if (!expenseId) {
+      return NextResponse.json(
+        { error: 'ID da despesa é obrigatório' },
+        { status: 400 }
+      )
+    }
+
+    const { error: deleteError } = await auth.supabase
+      .from('expenses')
+      .delete()
+      .eq('id', expenseId)
+
+    if (deleteError) {
+      console.error('Erro ao deletar despesa:', deleteError)
+      return NextResponse.json(
+        { error: 'Erro ao deletar despesa' },
+        { status: 500 }
+      )
+    }
+
+    return attachAuthCookies(
+      NextResponse.json(
+        { message: 'Despesa deletada com sucesso' },
+        { status: 200 }
+      ),
+      auth.refreshedSession
+    )
+  } catch (error) {
+    console.error('Erro ao deletar despesa:', error)
+    return NextResponse.json(
+      { error: 'Erro ao deletar despesa' },
+      { status: 500 }
+    )
+  }
+}

@@ -20,7 +20,7 @@ import { useDeleteConfirmModal } from './useDeleteConfirmModal'
 export interface DeleteConfirmModalRef {
   open: (params: {
     itemName: string
-    itemType: 'categoria' | 'subcategoria'
+    itemType: 'categoria' | 'subcategoria' | 'despesa'
     onConfirm: () => Promise<void> | void
   }) => void
   close: () => void
