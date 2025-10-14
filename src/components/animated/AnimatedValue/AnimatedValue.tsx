@@ -1,9 +1,8 @@
 import { AnimatePresence, MotionProps, motion } from 'framer-motion'
-import { ReactNode } from 'react'
-
-const MotionBox = motion.div
+import { ElementType, ReactNode } from 'react'
 
 interface AnimatedValueProps {
+  as?: ElementType
   valueKey: string
   children: ReactNode
   variants?: MotionProps
@@ -18,16 +17,18 @@ const defaultMotion: MotionProps = {
 }
 
 export function AnimatedValue({
+  as: Component = 'span',
   valueKey,
   children,
   variants,
   mode = 'sync',
 }: AnimatedValueProps) {
+  const MotionComponent = motion(Component)
   const motionProps = { ...defaultMotion, ...(variants ?? {}) }
 
   return (
     <AnimatePresence mode={mode} custom={valueKey}>
-      <MotionBox
+      <MotionComponent
         key={valueKey}
         style={{
           display: 'inline-flex',
@@ -37,7 +38,7 @@ export function AnimatedValue({
         {...motionProps}
       >
         {children}
-      </MotionBox>
+      </MotionComponent>
     </AnimatePresence>
   )
 }

@@ -64,10 +64,18 @@ export function SummaryTopCategoryItem({
             overflow="hidden"
             textOverflow="ellipsis"
           >
-            <AnimatedValue valueKey={`${category.id}-icon`} mode="wait">
+            <AnimatedValue
+              valueKey={`${category.id}-icon`}
+              mode="wait"
+              as="span"
+            >
               <span>{category.icon}</span>
             </AnimatedValue>
-            <AnimatedValue valueKey={`${category.id}-name`} mode="wait">
+            <AnimatedValue
+              valueKey={`${category.id}-name`}
+              mode="wait"
+              as="span"
+            >
               <span>{category.name}</span>
             </AnimatedValue>
           </Text>
@@ -75,6 +83,7 @@ export function SummaryTopCategoryItem({
             <AnimatedValue
               valueKey={`${category.id}-percentage-${progressValue.toFixed(0)}`}
               mode="wait"
+              as="span"
             >
               {(progressValue || 0).toFixed(0)}%
             </AnimatedValue>{' '}
@@ -114,6 +123,7 @@ export function SummaryTopCategoryItem({
         <AnimatedValue
           valueKey={`${category.id}-amount-${category.amount}`}
           mode="wait"
+          as="span"
         >
           <Text
             fontSize="sm"
