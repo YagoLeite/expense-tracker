@@ -4,7 +4,10 @@ import { cookies } from 'next/headers'
 
 import { SummaryDTO } from './getSummary'
 
-export async function getSummaryFromServer(params?: URLSearchParams) {
+export async function getSummaryFromServer(params?: {
+  startDate?: string
+  endDate?: string
+}) {
   const cookieStore = await cookies()
   const cookieHeader = cookieStore
     .getAll()
@@ -17,10 +20,13 @@ export async function getSummaryFromServer(params?: URLSearchParams) {
   }
 
   const url = new URL('/api/expenses/summary', baseUrl)
-  if (params) {
-    params.forEach((value, key) => {
-      url.searchParams.set(key, value)
-    })
+
+  // Adicionar parâmetros se fornecidos
+  if (params?.startDate) {
+    url.searchParams.set('startDate', params.startDate)
+  }
+  if (params?.endDate) {
+    url.searchParams.set('endDate', params.endDate)
   }
 
   const response = await fetch(url.toString(), {

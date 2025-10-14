@@ -14,6 +14,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ initialExpenses }: HomePageProps) {
+  console.log('oi')
   return (
     <Flex maxW="450px" mx="auto" px={4} py={6} direction="column" gap={6}>
       {/* Header com Navegação */}
