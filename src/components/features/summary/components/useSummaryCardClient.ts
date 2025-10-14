@@ -14,10 +14,12 @@ export default function useSummaryCardClient({
 }: UseSummaryCardClientProps) {
   const [selectedRange, setSelectedRange] = useState(rangeOptions[0])
 
+  const isFirstRange = selectedRange.id === rangeOptions[0].id
+
   const { data, isLoading, isError } = useGetSummary({
     startDate: selectedRange.startDate.toISOString(),
     endDate: selectedRange.endDate.toISOString(),
-    initialData: initialSummary as any,
+    initialData: isFirstRange ? (initialSummary as any) : undefined,
   })
 
   return { setSelectedRange, selectedRange, data, isLoading, isError }
