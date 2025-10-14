@@ -23,7 +23,7 @@ export function AnimatedValue({
   variants,
   mode = 'sync',
 }: AnimatedValueProps) {
-  const MotionComponent = motion(Component)
+  const MotionComponent = motion.create(Component)
   const motionProps = { ...defaultMotion, ...(variants ?? {}) }
 
   return (
