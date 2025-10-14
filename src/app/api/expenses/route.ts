@@ -1,17 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { attachAuthCookies, validateAuth } from '@/lib/api-auth-helper'
 import { CreateExpenseInput } from '@/types/database'
 
-export async function GET(request: NextRequest) {
-  try {
-    const auth = await validateAuth()
-    if (!auth.success) {
-      return NextResponse.json({ error: auth.error }, { status: auth.status })
-    }
-    const { data: expensesData, error: expensesError } = await auth.supabase
-      .from('expenses')
-      .select(
-        `
+type GroupByOption = 'month' | null
+
+type ExpenseRow = {
+  date: string | null
+  [key: string]: unknown
+}
+
+function createBaseExpensesQuery(client: SupabaseClient) {
+  return client.from('expenses').select(
+    `
         *,
         subcategories:subcategories (
           id,
@@ -25,8 +26,56 @@ export async function GET(request: NextRequest) {
           color
         )
       `
-      )
-      .order('created_at', { ascending: false })
+  )
+}
+
+function applyOrdering(
+  query: ReturnType<typeof createBaseExpensesQuery>,
+  groupBy: GroupByOption
+) {
+  return groupBy === 'month'
+    ? query.order('date', { ascending: true })
+    : query.order('created_at', { ascending: false })
+}
+
+function buildExpensesResponse(expenses: ExpenseRow[], groupBy: GroupByOption) {
+  if (groupBy !== 'month') {
+    return { expenses }
+  }
+
+  const groupedMap = new Map<string, ExpenseRow[]>()
+
+  for (const expense of expenses) {
+    const monthKey =
+      typeof expense.date === 'string' ? expense.date.slice(0, 7) : 'sem-data'
+
+    if (!groupedMap.has(monthKey)) {
+      groupedMap.set(monthKey, [])
+    }
+
+    groupedMap.get(monthKey)!.push(expense)
+  }
+
+  const expensesByMonth = Array.from(groupedMap.entries())
+    .map(([month, monthExpenses]) => ({ month, expenses: monthExpenses }))
+    .sort((a, b) => a.month.localeCompare(b.month))
+
+  return { expensesByMonth }
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const auth = await validateAuth()
+    if (!auth.success) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status })
+    }
+    const groupByParam = request.nextUrl.searchParams.get('groupBy')
+    const groupBy: GroupByOption = groupByParam === 'month' ? 'month' : null
+
+    const baseQuery = createBaseExpensesQuery(auth.supabase)
+    const orderedQuery = applyOrdering(baseQuery, groupBy)
+
+    const { data: expensesData, error: expensesError } = await orderedQuery
 
     if (expensesError) {
       console.error('Erro ao buscar despesas:', expensesError)
@@ -36,8 +85,11 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    const expenses = (expensesData ?? []) as ExpenseRow[]
+    const payload = buildExpensesResponse(expenses, groupBy)
+
     return attachAuthCookies(
-      NextResponse.json({ expenses: expensesData }, { status: 200 }),
+      NextResponse.json(payload, { status: 200 }),
       auth.refreshedSession
     )
   } catch {

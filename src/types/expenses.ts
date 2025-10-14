@@ -9,6 +9,7 @@ export interface ExpenseWithRelations {
   description: string | null
   date: string
   created_at: string
+  notes?: string | null
   subcategories?: {
     id: string
     name: string
