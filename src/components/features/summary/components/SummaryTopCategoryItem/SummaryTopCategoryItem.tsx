@@ -1,6 +1,7 @@
 import { Badge, Box, Flex, Progress, Text } from '@chakra-ui/react'
 import { SummaryCategory } from '../../SummaryCardClient'
 import { AnimatedValue } from '@/components/animated/AnimatedValue'
+import { Icon } from '@/components/ui'
 
 interface SummaryTopCategoryItemProps {
   index: number
@@ -69,7 +70,7 @@ export function SummaryTopCategoryItem({
               mode="popLayout"
               as="span"
             >
-              <span>{category.icon}</span>
+              <Icon name={category.icon} size={16} />
             </AnimatedValue>
             <AnimatedValue
               valueKey={`${category.id}-name`}
