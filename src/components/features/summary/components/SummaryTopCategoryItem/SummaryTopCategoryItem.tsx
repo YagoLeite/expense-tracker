@@ -66,14 +66,14 @@ export function SummaryTopCategoryItem({
           >
             <AnimatedValue
               valueKey={`${category.id}-icon`}
-              mode="wait"
+              mode="popLayout"
               as="span"
             >
               <span>{category.icon}</span>
             </AnimatedValue>
             <AnimatedValue
               valueKey={`${category.id}-name`}
-              mode="wait"
+              mode="popLayout"
               as="span"
             >
               <span>{category.name}</span>
@@ -82,7 +82,7 @@ export function SummaryTopCategoryItem({
           <Text fontSize="xs" color="rgba(255,255,255,0.6)">
             <AnimatedValue
               valueKey={`${category.id}-percentage-${progressValue.toFixed(0)}`}
-              mode="wait"
+              mode="popLayout"
               as="span"
             >
               {(progressValue || 0).toFixed(0)}%
@@ -109,7 +109,7 @@ export function SummaryTopCategoryItem({
       </Flex>
 
       <Flex align="center" gap={2} minW={0}>
-        {isFirst && (
+        {/* {isFirst && (
           <Badge
             colorScheme="green"
             variant="subtle"
@@ -119,10 +119,10 @@ export function SummaryTopCategoryItem({
           >
             Destaque
           </Badge>
-        )}
+        )} */}
         <AnimatedValue
           valueKey={`${category.id}-amount-${category.amount}`}
-          mode="wait"
+          mode="popLayout"
           as="span"
         >
           <Text

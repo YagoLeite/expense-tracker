@@ -20,7 +20,7 @@ export function SummaryMetrics({
   return (
     <Flex direction="column" gap={4}>
       <SummaryMetric label={totalLabel} variant="primary">
-        <AnimatedValue valueKey={totalValue} mode="wait" as="span">
+        <AnimatedValue valueKey={totalValue} mode="popLayout" as="span">
           {totalValue}
         </AnimatedValue>
       </SummaryMetric>
@@ -34,7 +34,7 @@ export function SummaryMetrics({
           >
             <AnimatedValue
               valueKey={`${metric.label}-${metric.value}`}
-              mode="wait"
+              mode="popLayout"
               as="span"
             >
               {metric.value}
