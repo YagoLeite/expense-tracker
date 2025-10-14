@@ -3,6 +3,7 @@ import api from '@/lib/api'
 export interface GetSummaryParams {
   startDate?: string
   endDate?: string
+  initialData?: SummaryDTO
 }
 
 export interface SummaryTopCategoryDTO {
@@ -27,10 +28,23 @@ export interface SummaryDTO {
   topCategories: SummaryTopCategoryDTO[]
 }
 
-export async function getSummary(params: GetSummaryParams = {}) {
-  const { data } = await api.get<{ summary: SummaryDTO }>('/expenses/summary', {
-    params,
-  })
+export async function getSummary({
+  startDate,
+  endDate,
+}: GetSummaryParams = {}) {
+  const searchParams = new URLSearchParams()
+  const BASE_URL = '/expenses/summary'
+
+  if (startDate) {
+    searchParams.set('startDate', startDate)
+  }
+  if (endDate) {
+    searchParams.set('endDate', endDate)
+  }
+
+  const url = `${BASE_URL}?${searchParams.toString()}`
+
+  const { data } = await api.get<{ summary: SummaryDTO }>(url)
 
   return data.summary
 }

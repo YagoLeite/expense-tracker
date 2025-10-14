@@ -3,7 +3,7 @@ import { SummaryCategory } from '../../SummaryCardClient'
 import { SummaryTopCategoryItem } from '../SummaryTopCategoryItem'
 
 interface SummaryTopCategoriesProps {
-  categories: SummaryCategory[]
+  categories: any[]
 }
 
 export function SummaryTopCategories({

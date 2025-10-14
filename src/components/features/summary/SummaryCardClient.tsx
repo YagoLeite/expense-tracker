@@ -1,13 +1,15 @@
 'use client'
 
 import { Box, Button, Flex, Heading, HStack } from '@chakra-ui/react'
-import { useMemo, useState } from 'react'
 import { SummaryMetrics } from './components/SummaryMetrics'
 import { SummaryTopCategories } from './components/SummaryTopCategories'
+import useSummaryCardClient from './components/useSummaryCardClient'
 
 export type SummaryRangeOption = {
   id: string
   label: string
+  startDate: Date
+  endDate: Date
 }
 
 export type SummaryCategory = {
@@ -19,7 +21,9 @@ export type SummaryCategory = {
 }
 
 export type SummarySnapshot = {
-  total: number
+  totals: {
+    total: number
+  }
   count: number
   avg: number
   topCategories: SummaryCategory[]
@@ -27,20 +31,17 @@ export type SummarySnapshot = {
 
 interface SummaryCardClientProps {
   rangeOptions: SummaryRangeOption[]
-  summaryByRange: Record<string, SummarySnapshot>
-  defaultRangeId: string
+  initialSummary: SummarySnapshot
 }
 
 export function SummaryCardClient({
   rangeOptions,
-  summaryByRange,
-  defaultRangeId,
+  initialSummary,
 }: SummaryCardClientProps) {
-  const [selectedRange, setSelectedRange] = useState(defaultRangeId)
-
-  const summary = useMemo(() => {
-    return summaryByRange[selectedRange] ?? summaryByRange[defaultRangeId]
-  }, [selectedRange, summaryByRange, defaultRangeId])
+  const { setSelectedRange, selectedRange, data } = useSummaryCardClient({
+    rangeOptions,
+    initialSummary,
+  })
 
   return (
     <Box
@@ -65,7 +66,7 @@ export function SummaryCardClient({
 
         <HStack spacing={2} overflowX="auto" maxW="60%">
           {rangeOptions.map(option => {
-            const isActive = selectedRange === option.id
+            const isActive = selectedRange.id === option.id
             return (
               <Button
                 key={option.id}
@@ -78,7 +79,9 @@ export function SummaryCardClient({
                 }
                 bg={isActive ? 'green.400' : 'transparent'}
                 color={isActive ? '#0a1f0f' : 'rgba(255,255,255,0.8)'}
-                onClick={() => setSelectedRange(option.id)}
+                onClick={() => {
+                  setSelectedRange(option)
+                }}
                 px={4}
                 _hover={{
                   bg: isActive ? 'green.300' : 'rgba(255,255,255,0.08)',
@@ -94,18 +97,18 @@ export function SummaryCardClient({
       <Flex direction="column" gap={4}>
         <SummaryMetrics
           totalLabel="Total gasto"
-          totalValue={`R$ ${summary.total.toLocaleString('pt-BR', {
+          totalValue={`R$ ${data?.totals.total.toLocaleString('pt-BR', {
             minimumFractionDigits: 2,
           })}`}
           secondaryMetrics={[
             {
               label: 'Despesas',
-              value: summary.count.toString(),
+              value: data?.count?.toString() ?? '0',
               helper: 'no período',
             },
             {
               label: 'Ticket médio',
-              value: `R$ ${summary.avg.toLocaleString('pt-BR', {
+              value: `R$ ${data?.avgPerExpense?.toLocaleString('pt-BR', {
                 minimumFractionDigits: 2,
               })}`,
               helper: 'por despesa',
@@ -113,7 +116,7 @@ export function SummaryCardClient({
           ]}
         />
 
-        <SummaryTopCategories categories={summary.topCategories} />
+        <SummaryTopCategories categories={data?.topCategories ?? []} />
       </Flex>
     </Box>
   )
