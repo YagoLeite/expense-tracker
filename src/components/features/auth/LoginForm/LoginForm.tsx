@@ -28,7 +28,8 @@ export function LoginForm() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, delay: 0.2 }}
         bg="surfaceContainer"
-        p={4}
+        py={8}
+        px={6}
         borderRadius="xl"
       >
         <Flex direction="column" gap={5}>
